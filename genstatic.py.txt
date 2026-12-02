@@ -6,7 +6,7 @@ odds,path,games,results,season,hist=[L(f) for f in ['odds','path','games','resul
 e=lambda v:'' if v is None else html.escape(str(v))
 pct=lambda v:'&lt;1%' if v==0 else f'{v}%'
 lin=next(r for r in odds if r['team']=='Lindale'); fav=odds[0]; nx=path[0]
-as_of=max(h['as_of'] for h in hist); d=datetime.date.fromisoformat(as_of).strftime('%B %-d, %Y')
+as_of=max(h['as_of'] for h in hist); _d=datetime.date.fromisoformat(as_of); d=f'{_d:%B} {_d.day}, {_d.year}'  # no %-d: Windows strftime lacks it
 ls=sorted([h for h in hist if h['team']=='Lindale'],key=lambda h:h['as_of'])
 def chg(f):
     if len(ls)<2: return ''
