@@ -98,6 +98,9 @@ def test_page_becomes_a_general_score_tracker_when_lindale_loses(tmp_path):
     assert "Sample Tech 35-28 (upset)" in page and "Example Central 41-10" in page
     assert re.search(r"Region final\s+II\s+Sample Tech\s+35-28\s+Lindale", text)
     assert "Every team still alive" in page and "Example Central" in text
+    # no bold Lindale rows, and no note saying Lindale's side of the bracket is in bold
+    assert not re.search(r'<tr class="me\b', page)
+    assert "in bold" not in page
 
 
 def test_bracket_shows_this_round_while_games_are_left(tmp_path):
@@ -131,6 +134,7 @@ def test_page_shows_the_title_when_lindale_wins_state(tmp_path):
     ids = section_order(page)
     assert ids == ["next", "games", "charts", "results"]
     assert "<h3>Lindale's season</h3>" in page
+    assert re.search(r'<tr class="me\b', page)  # Lindale's rows stay bold on a title run
     for gone in ("Lindale's next game", "Lindale's road to the title", "title favorite", 'id="weather"',
                  'id="watch"', "What to watch", 'id="path"', "Every team still alive"):
         assert gone not in page, gone
