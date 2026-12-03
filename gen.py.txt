@@ -84,7 +84,7 @@ for i,name in enumerate(rounds):
 G=[('I','Decatur','Springtown','Fri Dec 4, 7 p.m.','Pioneer Stadium, Saginaw (set)'),
 ('II','Pine Tree','Lindale','Fri Dec 4, 7 p.m.','Rose Stadium, Tyler (set)'),
 ('III','Stafford','Stephenville','Fri Dec 4, 7 p.m.','Reeves Complex, Austin (set)'),
-('IV','Davenport','Calallen','Sat Dec 5, 4 p.m.','UFCU Stadium, San Marcos (set)')]
+('IV','Davenport','Calallen','Sat Dec 5, 2 p.m.','UFCU Stadium, San Marcos (set)')]
 THU=[]
 FRI={}
 games=[]
