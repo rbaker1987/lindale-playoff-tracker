@@ -4,5 +4,5 @@
 
 ### Added
 
-- End-of-season page: once Lindale is knocked out or wins state, the page still builds and shows Lindale's final result and the round it reached instead of the next game; the bracket, results and odds tables stay. gen.py no longer stops on rounds Lindale won't play (#3).
+- End-of-season page: once Lindale is knocked out, the page still builds and turns into a general playoff score tracker: it leads with the bracket of the teams still alive, then this round's games, all playoff results, the teams-still-alive table and the charts, and Lindale gets one line in the intro (its final score, round and record). The next game, game-night weather, key players, Lindale odds cards, road to the title and Lindale's season table are left out. If Lindale wins state, the page shows the final result box, games, charts and results. gen.py no longer stops on rounds Lindale won't play (#3).
 - CLAUDE.md with the agent map: which shared agent handles each kind of work, and a changelog entry inside every PR (#1).

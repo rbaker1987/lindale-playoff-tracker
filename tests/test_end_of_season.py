@@ -1,7 +1,9 @@
 """The page still builds once Lindale's season is over (knocked out, or state champion).
 
 Builds genstatic.py.txt from the made-up sample in tests/fixtures/lindale_out (Lindale loses a
-region final to "Sample Tech"; not real data) and checks what the page shows.
+region final to "Sample Tech"; not real data) and checks what the page shows. Once Lindale is knocked
+out the page is a general playoff score tracker with one line about Lindale; a state title keeps the
+final result box.
 Run from the repo root: python3 -m pytest tests
 """
 import html
@@ -63,26 +65,56 @@ def test_fixture_has_lindale_knocked_out():
     assert any(r["loser"] == "Lindale" for r in load("results"))
 
 
-def test_page_builds_and_shows_the_season_is_over_when_lindale_loses(tmp_path):
+def section_order(page):
+    """Ids of the page's top-level blocks, in order."""
+    return re.findall(r'<(?:section(?: class="[^"]*")?|div class="two") id="([^"]+)"', page)
+
+
+def test_page_becomes_a_general_score_tracker_when_lindale_loses(tmp_path):
     page = build(tmp_path)
     assert_page_is_sound(page)
-    # the final result and the round reached, in the top box and the intro
-    assert ('<span class="lab">Lindale\'s season is over</span><span class="opp">Lost to Sample Tech 35-28</span>' in page)
-    assert '<span class="lab">Round reached</span><span class="opp">Region final</span>' in page
-    assert "Lindale's season is over: it lost to Sample Tech 35-28 in the region final." in page
-    assert "Example Central is the title favorite at 41%." in page
-    assert '<a href="#next">Final result</a>' in page and '<a href="#path">Bracket</a>' in page
-    # nothing about a next game: the leftover road row and the game-night weather are dropped
-    for gone in ("Lindale's next game", "Lindale's road to the title", "Lindale's odds, game by game",
-                 "Lindale wins", "Next opponent", 'id="weather"', "Next game</a>", "Road</a>"):
+    # Lindale gets one line: its final game, round and record, then the title favorite
+    intro = ("<p class=\"lab\">Lindale's season is over: it lost to Sample Tech 35-28 in the region final and finished 4-1. "
+             "Example Central is the title favorite at 41%. Odds are estimates")
+    assert intro in page
+    assert page.count("Lindale's season is over") == 1
+    # the page leads with the bracket, then this round's games, results, teams still alive and charts
+    ids = section_order(page)
+    assert ids == ["path", "games", "results", "alive", "charts"]
+    assert ('<nav aria-label="Page sections"><a href="#path">Bracket</a><a href="#games">This round</a>'
+            '<a href="#results">Results</a><a href="#alive">Teams alive</a><a href="#charts">Charts</a></nav>') in page
+    # Lindale-only parts are gone: next game or final result box, weather, key players, odds cards, road, season table
+    for gone in ('class="next"', 'id="next"', 'id="weather"', 'id="watch"', "Key players", "What to watch",
+                 "Lindale's next game", "Lindale's road to the title", "Lindale's odds, game by game", "Lindale wins",
+                 "Next opponent", "Round reached", "Lindale's season</h3>", "Lindale is <b>", "Full Region II bracket"):
         assert gone not in page, gone
-    # the rest stays: bracket, this round's games, results, and the teams still alive
-    assert "<h2>Region II bracket</h2>" in page and "Full Region II bracket" in page
-    assert "<span>Sample Tech</span>" in page
-    assert "Sample Tech 35-28 (upset)" in page
+    # the bracket: every team still alive in bracket order, one column per round left
     text = visible_text(page)
+    assert "<h2>Bracket</h2>" in page
+    assert re.search(r"State semifinal\s+Test Valley\s+42%\s+Sample Tech\s+58%\s+Example Central\s+64%\s+Demo Heights\s+36%\s+"
+                     r"State final\s+Test Valley\s+18%\s+Sample Tech\s+30%\s+Example Central\s+41%\s+Demo Heights\s+11%", text)
+    assert "Region final</div>" not in page  # that round is over
+    # scores stay: this round's games and every playoff result
+    assert "Sample Tech 35-28 (upset)" in page and "Example Central 41-10" in page
     assert re.search(r"Region final\s+II\s+Sample Tech\s+35-28\s+Lindale", text)
     assert "Every team still alive" in page and "Example Central" in text
+
+
+def test_bracket_shows_this_round_while_games_are_left(tmp_path):
+    # region finals half played: Lindale out, Example Central through, Regions I and IV still to play
+    odds = load("odds")
+    extra = [{"team": "Other One", "slot": 3, "record": "10-3", "region": "I", "rating": 55.0, "p_area": 100,
+              "p_regional": 100, "p_region": 45, "p_final": 20, "p_title": 5},
+             {"team": "Other Four", "slot": 30, "record": "9-4", "region": "IV", "rating": 50.0, "p_area": 100,
+              "p_regional": 100, "p_region": 35, "p_final": 10, "p_title": 2}]
+    odds = [r | ({"p_region": 55} if r["team"] == "Test Valley" else {"p_region": 65} if r["team"] == "Demo Heights" else {})
+            for r in odds] + extra
+    page = build(tmp_path, odds=odds)
+    assert_page_is_sound(page)
+    text = visible_text(page)
+    assert re.search(r"Region final\s+Test Valley\s+55%\s+Other One\s+45%\s+Sample Tech\s+100%\s+"
+                     r"Example Central\s+100%\s+Demo Heights\s+65%\s+Other Four\s+35%\s+State semifinal", text)
+    assert "State final</div>" in page
 
 
 def test_page_shows_the_title_when_lindale_wins_state(tmp_path):
@@ -96,7 +128,11 @@ def test_page_shows_the_title_when_lindale_wins_state(tmp_path):
     assert ('<span class="lab">Lindale won the state title</span><span class="opp">Beat Example Central 42-35</span>' in page)
     assert '<span class="lab">Round reached</span><span class="opp">State final</span>' in page
     assert "Lindale won the state title, beating Example Central 42-35 in the state final.</p>" in page
-    for gone in ("Lindale's next game", "Lindale's road to the title", "title favorite", 'id="weather"'):
+    ids = section_order(page)
+    assert ids == ["next", "games", "charts", "results"]
+    assert "<h3>Lindale's season</h3>" in page
+    for gone in ("Lindale's next game", "Lindale's road to the title", "title favorite", 'id="weather"',
+                 'id="watch"', "What to watch", 'id="path"', "Every team still alive"):
         assert gone not in page, gone
 
 
@@ -104,7 +140,6 @@ def test_page_builds_before_the_last_score_is_entered(tmp_path):
     results = [r for r in load("results") if r["loser"] != "Lindale"]
     page = build(tmp_path, results=results, path=[])
     assert_page_is_sound(page)
-    assert '<span class="lab">Lindale\'s season is over</span><span class="opp">Season over</span>' in page
-    assert "Round reached" not in page
-    assert "Lindale's season is over. Example Central is the title favorite" in page
+    assert "<p class=\"lab\">Lindale's season is over. Example Central is the title favorite at 41%." in page
+    assert "finished" not in page
 
