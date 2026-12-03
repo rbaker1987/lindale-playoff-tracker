@@ -1,0 +1,32 @@
+{
+ "rows": [
+  {
+   "key": "Sample Tech-Lindale",
+   "region": "II",
+   "matchup": "Sample Tech vs. Lindale",
+   "when": "Fri Dec 4, 7 p.m.",
+   "site": "Sample Stadium (set)",
+   "favorite": "Lindale",
+   "fav_prob": 52,
+   "lindale_path": 1,
+   "final": "Sample Tech 35-28 (upset)"
+  },
+  {
+   "key": "Example Central-Other",
+   "region": "III",
+   "matchup": "Example Central vs. Other High",
+   "when": "Fri Dec 4, 7 p.m.",
+   "site": "Example Field (set)",
+   "favorite": "Example Central",
+   "fav_prob": 80,
+   "lindale_path": 0,
+   "final": "Example Central 41-10"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Sample",
+   "value": "Made-up test data: Lindale lost a region final. Not real results."
+  }
+ ]
+}

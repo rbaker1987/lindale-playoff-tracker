@@ -1,0 +1,58 @@
+{
+ "rows": [
+  {
+   "team": "Example Central",
+   "slot": 16,
+   "record": "14-0",
+   "region": "III",
+   "rating": 72.5,
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 64,
+   "p_title": 41
+  },
+  {
+   "team": "Sample Tech",
+   "slot": 12,
+   "record": "13-1",
+   "region": "II",
+   "rating": 66.0,
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 58,
+   "p_title": 30
+  },
+  {
+   "team": "Test Valley",
+   "slot": 2,
+   "record": "12-2",
+   "region": "I",
+   "rating": 61.0,
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 42,
+   "p_title": 18
+  },
+  {
+   "team": "Demo Heights",
+   "slot": 24,
+   "record": "11-3",
+   "region": "IV",
+   "rating": 58.0,
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 36,
+   "p_title": 11
+  }
+ ],
+ "meta": [
+  {
+   "label": "Sample",
+   "value": "Made-up test data: Lindale lost a region final. Not real results."
+  }
+ ]
+}

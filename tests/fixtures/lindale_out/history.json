@@ -1,0 +1,98 @@
+{
+ "rows": [
+  {
+   "key": "2026-11-22-Lindale",
+   "as_of": "2026-11-22",
+   "label": "After area round",
+   "team": "Lindale",
+   "p_area": 100,
+   "p_regional": 90,
+   "p_region": 55,
+   "p_final": 30,
+   "p_title": 15
+  },
+  {
+   "key": "2026-11-22-Sample Tech",
+   "as_of": "2026-11-22",
+   "label": "After area round",
+   "team": "Sample Tech",
+   "p_area": 100,
+   "p_regional": 85,
+   "p_region": 40,
+   "p_final": 25,
+   "p_title": 10
+  },
+  {
+   "key": "2026-11-29-Lindale",
+   "as_of": "2026-11-29",
+   "label": "After regional round",
+   "team": "Lindale",
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 52,
+   "p_final": 28,
+   "p_title": 14
+  },
+  {
+   "key": "2026-11-29-Sample Tech",
+   "as_of": "2026-11-29",
+   "label": "After regional round",
+   "team": "Sample Tech",
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 48,
+   "p_final": 26,
+   "p_title": 12
+  },
+  {
+   "key": "2026-12-06-Example Central",
+   "as_of": "2026-12-06",
+   "label": "After region finals",
+   "team": "Example Central",
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 64,
+   "p_title": 41
+  },
+  {
+   "key": "2026-12-06-Sample Tech",
+   "as_of": "2026-12-06",
+   "label": "After region finals",
+   "team": "Sample Tech",
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 58,
+   "p_title": 30
+  },
+  {
+   "key": "2026-12-06-Test Valley",
+   "as_of": "2026-12-06",
+   "label": "After region finals",
+   "team": "Test Valley",
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 42,
+   "p_title": 18
+  },
+  {
+   "key": "2026-12-06-Demo Heights",
+   "as_of": "2026-12-06",
+   "label": "After region finals",
+   "team": "Demo Heights",
+   "p_area": 100,
+   "p_regional": 100,
+   "p_region": 100,
+   "p_final": 36,
+   "p_title": 11
+  }
+ ],
+ "meta": [
+  {
+   "label": "Sample",
+   "value": "Made-up test data: Lindale lost a region final. Not real results."
+  }
+ ]
+}

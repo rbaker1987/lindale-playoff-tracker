@@ -1,0 +1,26 @@
+{
+ "rows": [
+  {
+   "key": "region-Sample Tech",
+   "order": 2,
+   "round": "Region final",
+   "when": "Fri Dec 4, 7 p.m.",
+   "opponent": "Sample Tech",
+   "opp_share": 100,
+   "win_prob": 52,
+   "earlier": "",
+   "alts": "",
+   "site": "Sample Stadium",
+   "site_status": "Set",
+   "capacity": 9000,
+   "drive_miles": 20,
+   "drive_time": "25m"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Sample",
+   "value": "Made-up test data: Lindale lost a region final. Not real results."
+  }
+ ]
+}

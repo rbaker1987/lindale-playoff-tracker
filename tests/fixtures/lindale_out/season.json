@@ -1,0 +1,60 @@
+{
+ "rows": [
+  {
+   "game": 1,
+   "date": "Aug 28",
+   "opponent": "at Sample Prep",
+   "type": "Non-district",
+   "result": "W 30-10",
+   "points_for": 30,
+   "points_against": 10,
+   "margin": 20
+  },
+  {
+   "game": 2,
+   "date": "Nov 13",
+   "opponent": "vs. Sample Prep",
+   "type": "Playoff: bi-district",
+   "result": "W 52-22",
+   "points_for": 52,
+   "points_against": 22,
+   "margin": 30
+  },
+  {
+   "game": 3,
+   "date": "Nov 20",
+   "opponent": "vs. Mock Ridge",
+   "type": "Playoff: area",
+   "result": "W 45-14",
+   "points_for": 45,
+   "points_against": 14,
+   "margin": 31
+  },
+  {
+   "game": 4,
+   "date": "Nov 27",
+   "opponent": "vs. Placeholder",
+   "type": "Playoff: regional",
+   "result": "W 38-31",
+   "points_for": 38,
+   "points_against": 31,
+   "margin": 7
+  },
+  {
+   "game": 5,
+   "date": "Dec 4",
+   "opponent": "vs. Sample Tech",
+   "type": "Playoff: region final",
+   "result": "L 28-35",
+   "points_for": 28,
+   "points_against": 35,
+   "margin": -7
+  }
+ ],
+ "meta": [
+  {
+   "label": "Sample",
+   "value": "Made-up test data: Lindale lost a region final. Not real results."
+  }
+ ]
+}

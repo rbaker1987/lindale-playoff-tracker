@@ -66,6 +66,7 @@ path=[]
 for i,name in enumerate(rounds):
     if name in PLAYED: continue  # rounds Lindale has already played get no path row
     tot=sum(opp[name].values()); shown=0; rest=[]
+    if not tot: continue  # Lindale was knocked out before this round, so it has no opponent here
     for k,(t,c) in enumerate(opp[name].most_common()):
         if k>=4 or c/tot<0.035: rest.append((t,c)); continue
         s=SITE.get(t,('To be decided','Suggested'))
