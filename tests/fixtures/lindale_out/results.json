@@ -1,0 +1,100 @@
+{
+ "rows": [
+  {
+   "key": "Bi-district-Lindale-Sample Prep",
+   "round": "Bi-district",
+   "region": "II",
+   "winner": "Lindale",
+   "loser": "Sample Prep",
+   "score": "52-22",
+   "favorite": "Lindale",
+   "underdog": "Sample Prep",
+   "pred_margin": 20.0,
+   "actual_margin": 30,
+   "fav_won": 1,
+   "ratings_call": "Favorite won",
+   "lindale_path": 1
+  },
+  {
+   "key": "Area-Lindale-Mock Ridge",
+   "round": "Area",
+   "region": "II",
+   "winner": "Lindale",
+   "loser": "Mock Ridge",
+   "score": "45-14",
+   "favorite": "Lindale",
+   "underdog": "Mock Ridge",
+   "pred_margin": 18.0,
+   "actual_margin": 31,
+   "fav_won": 1,
+   "ratings_call": "Favorite won",
+   "lindale_path": 1
+  },
+  {
+   "key": "Regional-Lindale-Placeholder",
+   "round": "Regional",
+   "region": "II",
+   "winner": "Lindale",
+   "loser": "Placeholder",
+   "score": "38-31",
+   "favorite": "Lindale",
+   "underdog": "Placeholder",
+   "pred_margin": 6.0,
+   "actual_margin": 7,
+   "fav_won": 1,
+   "ratings_call": "Favorite won",
+   "lindale_path": 1
+  },
+  {
+   "key": "Regional-Sample Tech-Stub Creek",
+   "round": "Regional",
+   "region": "II",
+   "winner": "Sample Tech",
+   "loser": "Stub Creek",
+   "score": "30-27",
+   "favorite": "Stub Creek",
+   "underdog": "Sample Tech",
+   "pred_margin": 2.0,
+   "actual_margin": -3,
+   "fav_won": 0,
+   "ratings_call": "Upset",
+   "lindale_path": 1
+  },
+  {
+   "key": "Region final-Sample Tech-Lindale",
+   "round": "Region final",
+   "region": "II",
+   "winner": "Sample Tech",
+   "loser": "Lindale",
+   "score": "35-28",
+   "favorite": "Lindale",
+   "underdog": "Sample Tech",
+   "pred_margin": 1.5,
+   "actual_margin": -7,
+   "fav_won": 0,
+   "ratings_call": "Upset",
+   "lindale_path": 1
+  },
+  {
+   "key": "Region final-Example Central-Other High",
+   "round": "Region final",
+   "region": "III",
+   "winner": "Example Central",
+   "loser": "Other High",
+   "score": "41-10",
+   "favorite": "Example Central",
+   "underdog": "Other High",
+   "pred_margin": 20.0,
+   "actual_margin": 31,
+   "fav_won": 1,
+   "ratings_call": "Favorite won",
+   "lindale_path": 0
+  }
+ ],
+ "meta": [
+  {
+   "label": "Sample",
+   "value": "Made-up test data: Lindale lost a region final. Not real results."
+  }
+ ]
+}

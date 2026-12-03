@@ -5,9 +5,25 @@ L=lambda f: json.load(open(f+'.json'))['rows']
 odds,path,games,results,season,hist=[L(f) for f in ['odds','path','games','results','season','history']]
 e=lambda v:'' if v is None else html.escape(str(v))
 pct=lambda v:'&lt;1%' if v==0 else f'{v}%'
+# End of season: once Lindale is knocked out it drops out of the odds; once it wins state it's the only team left.
+over=all(r['team']!='Lindale' for r in odds) or [r['team'] for r in odds]==['Lindale']
+_odds=odds
+if over: odds,path=odds+[{'team':'Lindale'}],[None]  # stand-ins so the next line runs as is; the real values are set again below
 lin=next(r for r in odds if r['team']=='Lindale'); fav=odds[0]; nx=path[0]
 as_of=max(h['as_of'] for h in hist); d=datetime.date.fromisoformat(as_of).strftime('%B %-d, %Y')
 ls=sorted([h for h in hist if h['team']=='Lindale'],key=lambda h:h['as_of'])
+if over:  # no next game: any road rows left over are for rounds Lindale won't play
+    odds,path,nx=_odds,[],None; lin=next((r for r in odds if r['team']=='Lindale'),None); fav=odds[0] if odds else None
+    champ=lin is not None; _in=lambda r: 'the '+r.lower()+('' if r.lower().endswith('final') else ' round')  # 'the region final', 'the regional round'
+    _fin=[r for r in results if r['winner' if champ else 'loser']=='Lindale']; _fin=_fin[-1] if _fin else None  # Lindale's last playoff game
+    if champ:
+        endbox='<span class="lab">Lindale won the state title</span><span class="opp">'+(f"Beat {e(_fin['loser'])} {e(_fin['score'])}" if _fin else 'State champions')+'</span>'
+        endnote='Lindale won the state title'+(f", beating {e(_fin['loser'])} {e(_fin['score'])} in {e(_in(_fin['round']))}." if _fin else '.')
+    else:
+        endbox='<span class="lab">Lindale\'s season is over</span><span class="opp">'+(f"Lost to {e(_fin['winner'])} {e(_fin['score'])}" if _fin else 'Season over')+'</span>'
+        endnote="Lindale's season is over"+(f": it lost to {e(_fin['winner'])} {e(_fin['score'])} in {e(_in(_fin['round']))}." if _fin else '.')
+        if fav: endnote+=f" {e(fav['team'])} is the title favorite at {pct(fav['p_title'])}. Odds are estimates from simulated brackets built on MaxPreps ratings; single games swing a lot, so read them as rough chances. Refreshed after each round."
+    endnext=f'<div>{endbox}</div>'+(f'\n<div><span class="lab">Round reached</span><span class="opp">{e(_fin["round"])}</span></div>' if _fin else '')
 def chg(f):
     if len(ls)<2: return ''
     dd=ls[-1][f]-ls[-2][f]; return 'No change' if dd==0 else f"{'Up' if dd>0 else 'Down'} {abs(dd)} pts since {e(ls[-2]['label'])}"
@@ -50,7 +66,7 @@ def col(title,size,f,keep=False):
         out+='<div class="bbox">'+''.join(f'<div class="brow{" me" if r["team"]=="Lindale" else ""}"><span>{e(r["team"])}</span><span>{pct(r[f])}</span></div>' for r in ts)+'</div>'
     return out+'</div></div>'
 steps=[('p_region','Win Region II'),('p_final','Reach the state final'),('p_title','Win the state title')]
-cards=''.join(f'<div class="card"><span class="big">{pct(lin[f])}</span><span>{n}</span>{"<span class=lab>"+chg(f)+"</span>" if chg(f) else ""}</div>' for f,n in steps)
+cards='' if over else ''.join(f'<div class="card"><span class="big">{pct(lin[f])}</span><span>{n}</span>{"<span class=lab>"+chg(f)+"</span>" if chg(f) else ""}</div>' for f,n in steps)
 firsts={i for i,r in enumerate(path) if i==0 or path[i-1]['round']!=r['round']}
 
 # WATCH: hand-researched players and things to watch; refresh runs edit this JSON text, not a data file.
@@ -134,8 +150,8 @@ def _wxsec(w):
       f'<p>{e(w["headline"])}</p>{('<div class="tw"><table><thead><tr>'+''.join('<th>'+e(c)+'</th>' for c in cols)+'</tr></thead><tbody>'+t+'</tbody></table></div>') if w['rows'] else ''}'
       f'{("<h3 style=\"margin:12px 0 4px;font-size:1rem\">What to wear</h3><ul style=\"margin:0 0 8px;padding-left:18px\">"+li+"</ul>") if w["wear"] else ""}'
       f'<p class="lab">Forecast from {e(w["source"])} as of {e(w["as_of"])}. Refreshed with each tracker update; check again before you leave.</p></section>\n')
-wxhtml=_wxsec(wx) if wx else ''
-wxnav='<a href="#weather">Weather</a>' if wx else ''
+wxhtml=_wxsec(wx) if wx and not over else ''
+wxnav='<a href="#weather">Weather</a>' if wx and not over else ''
 ups=sorted([r for r in results if not r['fav_won']],key=lambda r:-r['pred_margin'])
 w=sum(1 for r in season if r['margin']>0); n=len(season)
 P=f'''<!DOCTYPE html>
@@ -204,20 +220,20 @@ tr[hidden]{{display:none!important}} .tog td{{border-top:0;padding-top:2px}} .to
 <header>
 <div class="brand"><img class="logo" src="{LOGO}" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>Lindale 4A Division&nbsp;I playoff tracker</h1>
 <div class="stamp">Odds as of {d}</div></div></div>
-<nav aria-label="Page sections"><a href="#next">Next game</a>{wxnav}<a href="#watch">Players</a><a href="#path">Road</a><a href="#games">This round</a><a href="#charts">Charts</a><a href="#results">Results</a></nav>
-<p class="lab">Lindale is <b>{pct(lin['p_title'])}</b> to win state and <b>{pct(lin['p_region'])}</b> to win&nbsp;Region&nbsp;II. {e(fav['team'])} is the title favorite at {pct(fav['p_title'])}. Odds are estimates from simulated brackets built on MaxPreps ratings; single games swing a lot, so read them as rough chances. Refreshed after each round.</p>
+<nav aria-label="Page sections"><a href="#next">{'Final result' if over else 'Next game'}</a>{wxnav}<a href="#watch">Players</a><a href="#path">{'Bracket' if over else 'Road'}</a><a href="#games">This round</a><a href="#charts">Charts</a><a href="#results">Results</a></nav>
+<p class="lab">{endnote if over else f"""Lindale is <b>{pct(lin['p_title'])}</b> to win state and <b>{pct(lin['p_region'])}</b> to win&nbsp;Region&nbsp;II. {e(fav['team'])} is the title favorite at {pct(fav['p_title'])}. Odds are estimates from simulated brackets built on MaxPreps ratings; single games swing a lot, so read them as rough chances. Refreshed after each round."""}</p>
 </header>
 <section class="next" id="next">
-<div><span class="lab">Lindale's next game: {e(nx['round'])} round</span><span class="opp">{e(nx['opponent'])}</span><span>{e(nx['when'])}</span></div>
+{endnext if over else f"""<div><span class="lab">Lindale's next game: {e(nx['round'])} round</span><span class="opp">{e(nx['opponent'])}</span><span>{e(nx['when'])}</span></div>
 <div><span class="lab">Site ({e(nx['site_status'])})</span><div>{e(nx['site'])}</div><span class="lab">{nx['capacity']:,} seats, about {nx['drive_miles']} miles and {e(nx['drive_time'])} from Lindale</span></div>
-<div><span class="big">{nx['win_prob']}%</span><span class="lab">Lindale's chance to win</span></div>
+<div><span class="big">{nx['win_prob']}%</span><span class="lab">Lindale's chance to win</span></div>"""}
 </section>
 {wxhtml}<section id="watch"><h2>Key players</h2><h3 style="margin:0 0 8px;font-size:1rem">Lindale</h3><div class="plg">{mine}</div>{nextblock}<p class="lab" style="margin-top:8px">Stats come from local news reports txhsfb.net game capsules and Dave Campbell's Texas Football (Tyler Morning Telegraph, ETBlitz, Longview News-Journal, Henderson News, High Plains Pundit). Lindale season totals for Lindig (passing), Thurman and Carnathan run through 13 games: the Marshall News Messenger’s 12-game totals (Nov 27 preview) plus the Tyler Morning Telegraph’s Henderson box score. Other Lindale lines and Pine Tree totals run through 12 games; Henderson-game lines come from the Tyler Morning Telegraph recap (Nov 28), KMOO Sports' play-by-play posts, KLTV's Nov 27 recap and fan reports. Stats as of Nov 28. Where no named players turned up in sources, the card says so. Most teams only have box scores, so this is not a scouting report. Updated by hand after each round.</p></section>
-<section><h2>Lindale's odds, game by game</h2><div class="cards">{cards}</div></section>
-<section id="path"><h2>Lindale's road to the title</h2>
+{'' if over else f"""<section><h2>Lindale's odds, game by game</h2><div class="cards">{cards}</div></section>"""}
+<section id="path">{'<h2>Region II bracket</h2>' if over else f"""<h2>Lindale's road to the title</h2>
 <p class="sugg"><b>The region final site and time are confirmed.</b> Lindale vs. Pine Tree is Friday, Dec 4, at 7 p.m. at Rose Stadium in Tyler, gates at 5:30, Lindale the home team (Lindale ISD Athletics, KMOO Sports, Tyler Morning Telegraph); tickets are on sale through Hudl (link on the Lindale ISD Athletics Facebook post, Nov 30; senior, district and THSCA passes accepted), the game streams on NFHS and onthecall.net, fans are asked to wear blue for a “Blue Out,” and Tyler has a clear bag policy. The state final at AT&amp;T Stadium is also set. The other region finals are set too (see This round's games). The state semifinal sites below are suggestions based on past Region I vs. Region II semifinals, and any of them can change.</p>
 <p class="lab" style="margin-bottom:10px">Round by round, assuming Lindale advances. Open an opponent for its key players. "Set" sites are announced; "suggested" sites are estimates based on where Lindale has played before (Nacogdoches or Tyler for East Texas, Commerce, Mesquite or Mansfield for the Dallas area, Denton, Fort Worth or Abilene for a state semifinal against a Region I team; the last three Region I vs. Region II 4A semifinals were at Denton's Collins Complex in 2023, Abilene's Shotwell Stadium in 2024 and Fort Worth's Knight Stadium in 2025). Miles are from Lindale and approximate.</p>
-{_road}
+{_road}"""}
 <details class="tb"><summary class="th"><b>Full Region II bracket</b><span class="rd">chance to win each round</span></summary><div class="bracket">{col('Region final',8,'p_region')}</div></details>
 </section>
 <section id="games"><h2>This round's games: region finals (Fri Dec 4, Sat Dec 5)</h2>
