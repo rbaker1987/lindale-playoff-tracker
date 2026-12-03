@@ -10,7 +10,7 @@ over=all(r['team']!='Lindale' for r in odds) or [r['team'] for r in odds]==['Lin
 _odds=odds
 if over: odds,path=odds+[{'team':'Lindale'}],[None]  # stand-ins so the next line runs as is; the real values are set again below
 lin=next(r for r in odds if r['team']=='Lindale'); fav=odds[0]; nx=path[0]
-as_of=max(h['as_of'] for h in hist); d=datetime.date.fromisoformat(as_of).strftime('%B %-d, %Y')
+as_of=max(h['as_of'] for h in hist); _d=datetime.date.fromisoformat(as_of); d=f'{_d:%B} {_d.day}, {_d.year}'  # no %-d: Windows strftime lacks it
 ls=sorted([h for h in hist if h['team']=='Lindale'],key=lambda h:h['as_of'])
 if over:  # no next game: any road rows left over are for rounds Lindale won't play
     odds,path,nx=_odds,[],None; lin=next((r for r in odds if r['team']=='Lindale'),None); fav=odds[0] if odds else None
