@@ -153,7 +153,7 @@ def _wxsec(w):
       f'<p class="lab">Forecast from {e(w["source"])} as of {e(w["as_of"])}. Refreshed with each tracker update; check again before you leave.</p></section>\n')
 wxhtml=_wxsec(wx) if wx else ''
 wxnav='<a href="#weather">Weather</a>' if wx else ''
-ups=sorted([r for r in results if not r['fav_won']],key=lambda r:-r['pred_margin'])
+ups=sorted([r for r in results if not r['fav_won'] and r['pred_margin']>=7],key=lambda r:-r['pred_margin'])
 w=sum(1 for r in season if r['margin']>0); n=len(season)
 _out=lin is None  # Lindale knocked out: no bold Lindale rows, no note about bold rows
 # Page pieces used by both layouts (Lindale alive, season over). Refresh runs edit their text here.
@@ -164,7 +164,7 @@ gamesec=f'''<section id="games"><h2>This round's games: region finals (Fri Dec 4
 <p class="lab" style="margin-top:8px">Region II games, the ones on Lindale's side of the bracket, are in bold. The regional round is complete: Calallen beat La Vernia 51-25 on Saturday at the Alamodome (MaxPreps bracket, AP scores list in the Killeen Daily Herald, Yahoo Sports); all regional results are under Previous results. None of the four region finals has been played. "Set" sites and times are stated by a named source: the Tyler Morning Telegraph's statewide pairings (all four), the Wise County Messenger and Springtown Epigraph (Decatur-Springtown), Lindale ISD Athletics and KMOO Sports (Lindale-Pine Tree), MaxPreps (Region III), and KRIS 6 and MaxPreps’ Davenport schedule (Davenport-Calallen, Saturday 2 p.m. at Texas State’s UFCU Stadium; some newspaper listings still say 1 p.m.).</p></section>'''
 if _out: gamesec=re.sub(r'[^.<>]*\bin bold\.\s*','',gamesec)  # drop the sentence about bold Lindale-side rows
 chartsec=f'''<div class="two" id="charts">
-<section><h2>Title odds, top eight teams</h2>{barsvg}<h3>Upsets</h3><ul>{''.join(f"<li>{e(r['winner'])} {e(r['score'])} over {e(r['loser'])}, which was favored by {r['pred_margin']:g}</li>" for r in ups)}</ul></section>
+<section><h2>Title odds, top eight teams</h2>{barsvg}<h3>Biggest upsets <span class="lab">(favorite by 7 or more)</span></h3><ul>{''.join(f"<li>{e(r['winner'])} {e(r['score'])} over {e(r['loser'])}, which was favored by {r['pred_margin']:g}</li>" for r in ups)}</ul></section>
 <section><h2>Ratings vs. results so far</h2><p>Favorites have won <b>{sum(r['fav_won'] for r in results)}</b> of <b>{len(results)}</b> playoff games. The dashed line marks a perfect prediction. Based on the rating gaps, the model expected favorites to win about {sum(0.5*(1+__import__('math').erf(r['pred_margin']/(17*2**0.5))) for r in results):.0f} of these games, so its win chances have matched results so far.</p>
 <div class="key lab"><span><i style="background:var(--accent)"></i>Favorite won</span><span><i style="background:var(--upset)"></i>Upset</span></div><div class="scatter">{scsvg}</div><p class="lab only-small">The chart shows on wider screens. The upsets list is on this page too.</p></section>
 </div>'''
