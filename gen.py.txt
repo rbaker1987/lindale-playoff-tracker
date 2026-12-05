@@ -2,6 +2,9 @@
 # Ratings: MaxPreps Division 4A-1, updated 12/3/2026. A game is simulated as
 # rating difference plus a normal swing (SD 17 points, fitted to round 1).
 import json, math, random, collections
+# USER RULE FOR EVERY RUN (Dec 5, 2026): when sources disagree on a game detail, news outlets (KMOO Sports, Tyler Morning Telegraph,
+# KLTV, KETK, etc.) win on yardage and stats; a reliable fan's live play-by-play (e.g. Ron Pyle's Facebook updates) can settle who
+# scored when no outlet says. Pine Tree game: 7-7 tying TD = Thurman (fan live updates); Lindig TDs 2 and 12 yds (KMOO).
 SD=17; N=200000; random.seed(7)
 R={'Andress':63.63,'Decatur':68.43,'Randall':61.43,'Lake Dallas':61.42,'Springtown':66.65,'West Plains':64.06,'Aubrey':59.10,'Canyon':59.11,
 'Kennedale':46.93,'Pine Tree':69.92,'Lincoln':47.14,'Paris':54.04,'Henderson':57.05,'Kimball':46.14,'Lindale':69.93,'Wilmer-Hutchins':35.58,
