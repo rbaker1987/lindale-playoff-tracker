@@ -86,21 +86,20 @@ for i,name in enumerate(rounds):
         s=('AT&T Stadium, Arlington','Set') if name=='title' else ('Depends on opponent','Suggested'); f=FACT.get(s[0],(None,None,None))
         path.append({'key':f'{name}-others','order':i,'round':RN[name],'when':WHEN[name],'opponent':f"All others ({len(rest)} team{'' if len(rest)==1 else 's'})",'opp_share':pc(rc/tot),
           'win_prob':pc(sum(c*P('Lindale',t) for t,c in rest)/rc),'earlier':'','site':s[0],'site_status':s[1],'capacity':f[0],'drive_miles':f[1],'drive_time':f[2]})
-# Region finals, Dec 4-5. Site text says set (a named source states it) or TBD (not announced yet).
-# Sites/times: Tyler Morning Telegraph pairings (11/28) for all four; also MaxPreps bracket (Region III and IV times), Wise County Messenger (Region I), Lindale ISD/KMOO (Region II), Yahoo Sports (Region IV, "tentatively").
-G=[('I','Decatur','Springtown','Fri Dec 4, 7 p.m.','Pioneer Stadium, Saginaw (set)'),
-('II','Pine Tree','Lindale','Fri Dec 4, 7 p.m.','Rose Stadium, Tyler (set)'),
-('III','Stafford','Stephenville','Fri Dec 4, 7 p.m.','Reeves Complex, Austin (set)'),
-('IV','Davenport','Calallen','Sat Dec 5, 2 p.m.','UFCU Stadium, San Marcos (set)')]
+# State semifinals, Dec 10-12. Site text says set (a named source states it) or TBD (not announced yet).
+# Lindale-Springtown: Lindale ISD Athletics (Facebook, Dec 5), Tyler Morning Telegraph (Dec 5), KLTV, CBS19, Star-Telegram pairings via Yahoo; MaxPreps lists G61 on 12/11 at 7 p.m.
+# Stephenville-Davenport: no site or time announced as of Dec 6 morning (Star-Telegram pairings via Yahoo: TBD; MaxPreps G62 has no date).
+G=[('I/II','Springtown','Lindale','Fri Dec 11, 7 p.m.',"Children's Health Stadium, Prosper (set)"),
+('III/IV','Stephenville','Davenport','Dec 10-12, time TBA','Not announced (TBD)')]
 THU=[]
-FRI={('Decatur','Springtown'):'Springtown 56-42',('Pine Tree','Lindale'):'Lindale 35-7',('Stafford','Stephenville'):'Stephenville 43-14',('Davenport','Calallen'):'Davenport 35-33'}
+FRI={}
 games=[]
 for rg,w,l,sc in THU:
     f,d=(w,l) if R[w]>=R[l] else (l,w)
     games.append({'key':f'{w}-{l}','region':rg,'matchup':f'{w} vs. {l}','when':'Thu Nov 19 (final)','site':'Not found','favorite':f,'fav_prob':pc(P(f,d)),'lindale_path':0,'final':f'{w} {sc}' + ('' if f==w else ' (upset)')})
 for rg,a,b,when,site in G:
     f,d=(a,b) if R[a]>=R[b] else (b,a)
-    games.append({'key':f'{a}-{b}','region':rg,'matchup':f'{a} vs. {b}','when':when,'site':site,'favorite':f,'fav_prob':pc(P(f,d)),'lindale_path':1 if rg=='II' else 0}|({'final':FRI[(a,b)]} if (a,b) in FRI else {}))
+    games.append({'key':f'{a}-{b}','region':rg,'matchup':f'{a} vs. {b}','when':when,'site':site,'favorite':f,'fav_prob':pc(P(f,d)),'lindale_path':1 if 'Lindale' in (a,b) or rg=='II' else 0}|({'final':FRI[(a,b)]} if (a,b) in FRI else {}))
 # Finished playoff games: (round, region, winner, winner score, loser, loser score, ratings favorite, pre-game rating gap for the favorite)
 # Scores: MaxPreps/UIL bracket. Rating gaps: MaxPreps ratings of 11/12/2026.
 FIN=[('Bi-district','I','Andress',34,'Dumas',10,'Andress',12.3),('Bi-district','I','Decatur',48,'Lake View',7,'Decatur',34.7),('Bi-district','I','Randall',35,'EP Austin',7,'Randall',20.6),
