@@ -13,7 +13,7 @@ R={'Andress':63.63,'Decatur':68.43,'Randall':61.43,'Lake Dallas':61.42,'Springto
 REC={'Andress':'11-1','Decatur':'12-1','Randall':'11-1','Lake Dallas':'8-4','Springtown':'9-5','West Plains':'7-5','Aubrey':'8-4','Canyon':'9-3',
 'Kennedale':'10-2','Pine Tree':'10-3','Lincoln':'9-3','Paris':'7-5','Henderson':'7-5','Kimball':'9-3','Lindale':'14-0','Wilmer-Hutchins':'9-3',
 'LCM':'9-3','El Campo':'10-2','Stafford':'11-2','China Spring':'4-8','Bay City':'11-1','Hargrave':'6-6','Stephenville':'14-0','Vidor':'8-4',
-'Canyon Lake':'9-2','Calhoun':'7-5','Davenport':'10-3','Miller':'8-4','Calallen':'12-1','Floresville':'9-3','Tuloso-Midway':'4-8','La Vernia':'9-3'}
+'Canyon Lake':'9-2','Calhoun':'7-5','Davenport':'11-3','Miller':'8-4','Calallen':'12-2','Floresville':'9-3','Tuloso-Midway':'4-8','La Vernia':'9-3'}
 teams=list(R); region=lambda t:['I','II','III','IV'][teams.index(t)//8]
 P=lambda a,b: 0.5*(1+math.erf((R[a]-R[b])/(SD*2**0.5)))
 g=lambda a,b: a if random.gauss(R[a]-R[b],SD)>0 else b
@@ -26,7 +26,9 @@ DEC={'Randall':'Lake Dallas','Springtown':'West Plains','Canyon':'Aubrey','Pine 
 # Later rounds (a team can win more than once, so these are (winner, loser) pairs). Regional round, Fri Nov 27: MaxPreps bracket + Houston Chronicle/Yahoo scores; Lindale also KLTV and Lindale ISD; Davenport also News 4 San Antonio.
 DEC2=[('Decatur','Randall'),('Springtown','Canyon'),('Pine Tree','Paris'),('Lindale','Henderson'),('Stafford','El Campo'),('Stephenville','Bay City'),('Davenport','Canyon Lake'),('Calallen','La Vernia'),
 # Region finals, Fri Dec 4: MaxPreps bracket + Houston Chronicle; also Wise County Messenger (Region I), KETK/KMOO (Region II).
-('Springtown','Decatur'),('Lindale','Pine Tree'),('Stephenville','Stafford')]
+('Springtown','Decatur'),('Lindale','Pine Tree'),('Stephenville','Stafford'),
+# Region IV final, Sat Dec 5: Houston Chronicle, KRIS 6, KIII, Corpus Christi Caller-Times via Yahoo.
+('Davenport','Calallen')]
 DECS=set(DEC.items())|set(DEC2); LOST=set(DEC.values())|{l for _,l in DEC2}
 for _ in range(N):
     w=teams[:]
@@ -91,7 +93,7 @@ G=[('I','Decatur','Springtown','Fri Dec 4, 7 p.m.','Pioneer Stadium, Saginaw (se
 ('III','Stafford','Stephenville','Fri Dec 4, 7 p.m.','Reeves Complex, Austin (set)'),
 ('IV','Davenport','Calallen','Sat Dec 5, 2 p.m.','UFCU Stadium, San Marcos (set)')]
 THU=[]
-FRI={('Decatur','Springtown'):'Springtown 56-42',('Pine Tree','Lindale'):'Lindale 35-7',('Stafford','Stephenville'):'Stephenville 43-14'}
+FRI={('Decatur','Springtown'):'Springtown 56-42',('Pine Tree','Lindale'):'Lindale 35-7',('Stafford','Stephenville'):'Stephenville 43-14',('Davenport','Calallen'):'Davenport 35-33'}
 games=[]
 for rg,w,l,sc in THU:
     f,d=(w,l) if R[w]>=R[l] else (l,w)
@@ -122,7 +124,7 @@ FIN=[('Bi-district','I','Andress',34,'Dumas',10,'Andress',12.3),('Bi-district','
 # Regional round, Fri Nov 27 (MaxPreps bracket + Houston Chronicle/Yahoo). Gaps from the 11/22 ratings.
 ('Regional','I','Decatur',62,'Randall',33,'Decatur',7.5),('Regional','I','Springtown',47,'Canyon',14,'Springtown',5.6),('Regional','II','Pine Tree',52,'Paris',21,'Pine Tree',15.6),('Regional','II','Lindale',70,'Henderson',28,'Lindale',14.0),('Regional','III','Stafford',31,'El Campo',20,'El Campo',4.0),('Regional','III','Stephenville',41,'Bay City',16,'Stephenville',11.5),('Regional','IV','Davenport',58,'Canyon Lake',21,'Davenport',7.3),('Regional','IV','Calallen',51,'La Vernia',25,'Calallen',8.0),
 # Region finals, Fri Dec 4 (MaxPreps bracket + Houston Chronicle). Gaps from the 11/29 ratings.
-('Region final','I','Springtown',56,'Decatur',42,'Decatur',1.9),('Region final','II','Lindale',35,'Pine Tree',7,'Lindale',0.0),('Region final','III','Stephenville',43,'Stafford',14,'Stephenville',21.7)]
+('Region final','I','Springtown',56,'Decatur',42,'Decatur',1.9),('Region final','II','Lindale',35,'Pine Tree',7,'Lindale',0.0),('Region final','III','Stephenville',43,'Stafford',14,'Stephenville',21.7),('Region final','IV','Davenport',35,'Calallen',33,'Calallen',3.5)]
 results=[]
 for rd,rg,w,ws,l,ls,f,p in FIN:
     d=l if f==w else w; am=(ws-ls) if f==w else (ls-ws)
