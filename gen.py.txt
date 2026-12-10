@@ -90,7 +90,7 @@ for i,name in enumerate(rounds):
 # Lindale-Springtown: Lindale ISD Athletics (Facebook, Dec 5), Tyler Morning Telegraph (Dec 5), KLTV, CBS19, Star-Telegram pairings via Yahoo; MaxPreps lists G61 on 12/11 at 7 p.m.
 # Stephenville-Davenport: no site or time announced as of Dec 6 morning (Star-Telegram pairings via Yahoo: TBD; MaxPreps G62 has no date).
 G=[('I/II','Springtown','Lindale','Fri Dec 11, 7 p.m.',"Children's Health Stadium, Prosper (set)"),
-('III/IV','Stephenville','Davenport','Dec 10-12, time TBA','Not announced (TBD)')]
+('III/IV','Stephenville','Davenport','Sat Dec 12, 3 p.m.','The Pfield, Pflugerville (set)')]
 THU=[]
 FRI={}
 games=[]
