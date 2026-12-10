@@ -88,7 +88,7 @@ for i,name in enumerate(rounds):
           'win_prob':pc(sum(c*P('Lindale',t) for t,c in rest)/rc),'earlier':'','site':s[0],'site_status':s[1],'capacity':f[0],'drive_miles':f[1],'drive_time':f[2]})
 # State semifinals, Dec 10-12. Site text says set (a named source states it) or TBD (not announced yet).
 # Lindale-Springtown: Lindale ISD Athletics (Facebook, Dec 5), Tyler Morning Telegraph (Dec 5), KLTV, CBS19, Star-Telegram pairings via Yahoo; MaxPreps lists G61 on 12/11 at 7 p.m.
-# Stephenville-Davenport: no site or time announced as of Dec 6 morning (Star-Telegram pairings via Yahoo: TBD; MaxPreps G62 has no date).
+# Stephenville-Davenport: Sat Dec 12, 3 p.m., The Pfield, Pflugerville (Fort Worth Star-Telegram pairings Dec 5, High School Football America and Press Pass Sports Dec 6, txhsfb.net Week 16 schedule).
 G=[('I/II','Springtown','Lindale','Fri Dec 11, 7 p.m.',"Children's Health Stadium, Prosper (set)"),
 ('III/IV','Stephenville','Davenport','Sat Dec 12, 3 p.m.','The Pfield, Pflugerville (set)')]
 THU=[]
