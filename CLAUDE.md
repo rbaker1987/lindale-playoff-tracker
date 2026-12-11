@@ -29,6 +29,7 @@ Use an agent whenever one fits. These are shared agents from the private `rbaker
 Ralph's rules for any PR handed to him to merge:
 
 - Mark it ready for review first. Never hand over a draft.
+- Resolve review comments first: address every review comment and mark each addressed review conversation resolved before handing the PR back. Comments in the PR's main conversation have no Resolve button, so reply under each one saying how it was handled.
 - Bring it up to date with the base branch, including everything merged since it was opened, and make sure CI passes on the updated branch.
 - Give him the link to each PR that's ready to merge.
 - Ralph merges PRs himself, by squash merge.
