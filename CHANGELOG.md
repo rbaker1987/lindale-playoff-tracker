@@ -4,6 +4,7 @@
 
 ### Added
 
+- Game-day refresh for the Springtown semifinal: game-night weather from the NWS Prosper forecast of 5:06 a.m. Dec 11 (59 at kickoff, south wind with gusts near 30, dry); Lindale and Springtown key-player season totals from the Tyler Morning Telegraph's Dec 10 preview; Rome Ewell shown as a Louisville signee; WR Drew Brinkley added to the Springtown cards; coach records, first meeting and program scoring record in the notes (#6).
 - Semifinal watch and listen links: the next-game card gets a Watch/listen line with the NFHS Network stream UIL lists for Lindale vs. Springtown (subscription) and OnTheCall.net radio play-by-play, the road-to-the-title note links both, and the Springtown card gets one Smoaky forum fan-talk note (poll 43-5 Lindale on Dec 10) (#5).
 - PR hand-off rules in `CLAUDE.md`: every PR handed to Ralph is out of draft, up to date with the base branch, passing CI and linked; plus usage pacing early in the week (#4).
 - End-of-season page: once Lindale is knocked out, the page still builds and turns into a general playoff score tracker: it leads with the bracket of the teams still alive, then this round's games, all playoff results, the teams-still-alive table and the charts, and Lindale gets one line in the intro (its final score, round and record). The next game, game-night weather, key players, Lindale odds cards, road to the title and Lindale's season table are left out. If Lindale wins state, the page shows the final result box, games, charts and results. gen.py no longer stops on rounds Lindale won't play (#3).
