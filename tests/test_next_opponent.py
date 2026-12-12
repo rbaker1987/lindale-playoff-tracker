@@ -47,6 +47,11 @@ def next_box(page):
     return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", box)).split())
 
 
+def next_opponent(page):
+    """The opponent name the next-game box shows."""
+    return html.unescape(re.search(r'<section class="next" id="next">.*?<span class="opp">(.*?)</span>', page, re.S).group(1))
+
+
 def with_next_round(rows, opponents):
     """Copy of the data whose next round has these (name, share, win chance) opponents."""
     first = rows["path"][0]
@@ -56,12 +61,14 @@ def with_next_round(rows, opponents):
 
 
 def test_one_possible_opponent_is_named_alone(tmp_path, data):
-    box = next_box(build(tmp_path, with_next_round(data, [("Alpha", 100, 60)])))
-    assert "Alpha" in box and " or " not in box
+    page = build(tmp_path, with_next_round(data, [("Alpha", 100, 60)]))
+    box = next_box(page)
+    assert next_opponent(page) == "Alpha"
     assert "60% Lindale's chance to win" in box
 
 
 def test_undecided_opponent_names_each_and_weights_the_chance(tmp_path, data):
-    box = next_box(build(tmp_path, with_next_round(data, [("Alpha", 75, 20), ("Beta", 25, 80)])))
-    assert "Alpha or Beta" in box
+    page = build(tmp_path, with_next_round(data, [("Alpha", 75, 20), ("Beta", 25, 80)]))
+    box = next_box(page)
+    assert next_opponent(page) == "Alpha or Beta"
     assert "35% Lindale's chance to win" in box  # 0.75 x 20 + 0.25 x 80
