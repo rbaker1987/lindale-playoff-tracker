@@ -42,7 +42,8 @@ def table(head,rows,num=(),cls=None,raw=(),wrapc=(),stack=False,hm=()):
     b=''.join((f'<tr class="{cls(i)}">' if cls and cls(i) else '<tr>')+''.join(td(j,x) for j,x in enumerate(r))+'</tr>' for i,r in enumerate(rows))
     return f'<div class="wrap{" stack" if stack else ""}"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 tix=('<span class="lab" style="display:block">Lindale is the home team. Tickets: buy ahead on <a href="https://seatgeek.com/uil-football-state-championships-tickets">SeatGeek</a>; Lindale ISD\'s code 4AD1H26 takes $5 off, making it $15 instead of $20. One ticket covers all three Saturday games, seating is general admission, everyone needs a ticket and no passes are accepted (Lindale ISD post). Tickets are digital only, none are sold at the stadium and there is no re-entry; THSCA, TSMCA and TGCA cards admit the cardholder only. Gates open at 10 a.m., an hour before the first game; parking is $25, card only (<a href="https://www.uiltexas.org/football/state/football-state-championships-spectator-information">UIL spectator info</a>). AT&amp;T Stadium has a <a href="https://attstadium.com/stadium-info/bags/">clear bag policy</a>.</span><span class="lab" style="display:block">Watch/listen: free on KTPN in Tyler/Longview or KDAF in Dallas, and free to stream anywhere on the KETK+ app (<a href="https://apps.apple.com/us/app/ketk-news/id979640282">iPhone</a>) or CW33+ (<a href="https://www.uiltexas.org/football/state/football-state-championships-broadcast-information">UIL where to watch</a>). Radio: Kenny Smith\'s play-by-play on <a href="https://onthecall.net/">OnTheCall.net</a> (Tyler Morning Telegraph, Dec 15), or KMOO 99.9 FM, <a href="https://www.kmoo.com">kmoo.com</a> and the KMOO app, with pregame at 2:30 p.m. (<a href="https://www.facebook.com/999kmoosports">KMOO Sports</a>, UIL-approved play-by-play).</span>' if nx and nx.get('round')=='State final' else '')
-# State final preview article (Dec 15, from Ralph's summary): shown under the next-game box while the next game is the state final vs Stephenville.
+# State final preview article (Dec 15, from Ralph's summary): shown at the top of the page while the next game is the state final vs Stephenville;
+# it covers the site, tickets, TV/radio and the MaxPreps win chance, so the intro paragraph and next-game box are left out then.
 ARTICLE=r'''<section class="art" id="preview"><span class="lab">State final preview · Dec 15, 2026</span><h2>Unbeaten vs. unbeaten: Lindale gets its shot at the champs</h2>
 <p class="dek">Lindale (15-0) plays Stephenville (15-0) for the Class 4A Division&nbsp;I title on Saturday, Dec 19, at 3 p.m. at AT&amp;T Stadium in Arlington.</p>
 <p>It’s the Eagles’ first state final since 2020, when Argyle beat them 49-21, and the program is still after its first state title. In the way is the defending champion: Stephenville has won 31 straight games and is 7-0 all time in state finals. TXHSFB’s matchup model has Stephenville by 4, and MaxPreps ratings give Lindale a 28% chance. Lindale is the home team.</p>
@@ -244,7 +245,7 @@ def _wxsec(w):
 wxhtml=_wxsec(wx) if wx else ''
 wxnav='<a href="#weather">Weather</a>' if wx else ''
 _art=bool(nx) and nx['round']=='State final' and nx['opponent']=='Stephenville'
-artsec=ARTICLE+'\n' if _art else ''; artnav='<a href="#preview">Preview</a>' if _art else ''
+artsec=ARTICLE.replace('give Lindale a 28% chance',f"give Lindale a {nx['win_prob']}% chance")+'\n' if _art else ''; artnav='<a href="#preview">Preview</a>' if _art else ''
 ups=sorted([r for r in results if not r['fav_won'] and r['pred_margin']>=7],key=lambda r:-r['pred_margin'])
 w=sum(1 for r in season if r['margin']>0); n=len(season)
 _out=lin is None  # Lindale knocked out: no bold Lindale rows, no note about bold rows
@@ -337,6 +338,16 @@ if _fin and not over:
     _mid=''; _alive=''; _roadnav=''
     _ups=''.join(f"<li>{e(r['winner'])} {e(r['score'])} over {e(r['loser'])}, which was favored by {r['pred_margin']:g}</li>" for r in ups)
     _charts=f'''<div class="two" id="charts">\n<section><h2>Biggest playoff upsets <span class="lab">(favorite by 7 or more)</span></h2><ul>{_ups}</ul></section>\n'''+chartsec[chartsec.index('<section><h2>Ratings vs. results'):]
+_nextnav='<a href="#next">Next game</a>'
+_nextsec=('' if over else f'''<section class="next" id="next">
+<div><span class="lab">Lindale's next game: {e(nx['round'])} round</span><span class="opp">{e(nx['opponent'])}</span><span>{e(nx['when'])}</span></div>
+<div><span class="lab">Site ({e({'Reported':'reported by a fan; stadium and time not yet confirmed by a news source'}.get(nx['site_status'],nx['site_status']))})</span><div>{e(nx['site'])}</div><span class="lab">{(format(nx['capacity'],',')+' seats, ') if nx['capacity'] else ''}about {nx['drive_miles']} miles and {e(nx['drive_time'])} from Lindale</span>{tix}</div>
+<div><span class="big">{nx['win_prob']}%</span><span class="lab">{_wplab}</span></div>
+</section>
+''')
+if _art and not over:
+    # The preview article repeats the next-game box and the intro (site, tickets, TV/radio, MaxPreps chance), so Ralph asked to drop them (Dec 15).
+    _intro=''; _nextsec=''; _nextnav=''
 P=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lindale Eagles 4A Division I playoff tracker</title>
@@ -403,15 +414,10 @@ tr[hidden]{{display:none!important}} .tog td{{border-top:0;padding-top:2px}} .to
 </style></head><body><main>
 '''+(_endbody if over else f'''<header>
 {_brand}
-<nav aria-label="Page sections"><a href="#next">Next game</a>{artnav}{wxnav}<a href="#watch">Players</a>{_roadnav}<a href="#charts">Charts</a><a href="#results">Results</a></nav>
+<nav aria-label="Page sections">{_nextnav}{artnav}{wxnav}<a href="#watch">Players</a>{_roadnav}<a href="#charts">Charts</a><a href="#results">Results</a></nav>
 {_intro}
 </header>
-<section class="next" id="next">
-<div><span class="lab">Lindale's next game: {e(nx['round'])} round</span><span class="opp">{e(nx['opponent'])}</span><span>{e(nx['when'])}</span></div>
-<div><span class="lab">Site ({e({'Reported':'reported by a fan; stadium and time not yet confirmed by a news source'}.get(nx['site_status'],nx['site_status']))})</span><div>{e(nx['site'])}</div><span class="lab">{(format(nx['capacity'],',')+' seats, ') if nx['capacity'] else ''}about {nx['drive_miles']} miles and {e(nx['drive_time'])} from Lindale</span>{tix}</div>
-<div><span class="big">{nx['win_prob']}%</span><span class="lab">{_wplab}</span></div>
-</section>
-{artsec}{pvrsec}{wxhtml}<section id="watch"><h2>Key players</h2><h3 style="margin:0 0 8px;font-size:1rem">Lindale</h3><div class="plg">{mine}</div>{nextblock}<p class="lab" style="margin-top:8px">Stats come from local news reports, txhsfb.net game capsules and Dave Campbell's Texas Football (Tyler Morning Telegraph, ETBlitz, Longview News-Journal, Henderson News, High Plains Pundit). Lindale and Springtown season totals come from the Tyler Morning Telegraph’s Dec 10 semifinal preview (14 games for Lindale). TOTR Media’s Dec 11 preview adds Luis Lazcano and Springtown’s team sack and TFL totals; its Lindale numbers are 13-game totals, so the Tyler paper’s newer ones are kept. KMOO Sports’ live posts and fan reports fill in game details. Henderson-game lines come from the Tyler Morning Telegraph recap (Nov 28), KMOO Sports and fan reports. Springtown game lines come from the Wise County Messenger, Springtown Epigraph and GM Sports Media. Stats as of Dec 11; semifinal stats are from the Fort Worth Star-Telegram and Sports817 recaps and Spence & Co.'s player graphics, and Davis's TD is a fan report until a box score is published. Where no named players turned up in sources, the card says so. Most teams only have box scores, so this is not a scouting report. Updated by hand after each round.</p></section>
+{_nextsec}{artsec}{pvrsec}{wxhtml}<section id="watch"><h2>Key players</h2><h3 style="margin:0 0 8px;font-size:1rem">Lindale</h3><div class="plg">{mine}</div>{nextblock}<p class="lab" style="margin-top:8px">Stats come from local news reports, txhsfb.net game capsules and Dave Campbell's Texas Football (Tyler Morning Telegraph, ETBlitz, Longview News-Journal, Henderson News, High Plains Pundit). Lindale and Springtown season totals come from the Tyler Morning Telegraph’s Dec 10 semifinal preview (14 games for Lindale). TOTR Media’s Dec 11 preview adds Luis Lazcano and Springtown’s team sack and TFL totals; its Lindale numbers are 13-game totals, so the Tyler paper’s newer ones are kept. KMOO Sports’ live posts and fan reports fill in game details. Henderson-game lines come from the Tyler Morning Telegraph recap (Nov 28), KMOO Sports and fan reports. Springtown game lines come from the Wise County Messenger, Springtown Epigraph and GM Sports Media. Stats as of Dec 11; semifinal stats are from the Fort Worth Star-Telegram and Sports817 recaps and Spence & Co.'s player graphics, and Davis's TD is a fan report until a box score is published. Where no named players turned up in sources, the card says so. Most teams only have box scores, so this is not a scouting report. Updated by hand after each round.</p></section>
 {_mid}{_charts}
 <section id="results"><h2>Previous results</h2>{lseason}{allres}</section>
 {_alive}''')+f'''</main>
