@@ -325,10 +325,15 @@ if not over:
 '''
   _charts=chartsec
   _roadnav='<a href="#path">Road</a><a href="#games">This round</a>'
+_wplab="Lindale's chance to win"
 if _fin and not over:
     # State final: the round-by-round road and odds, last round's games and the teams-alive table are history
     # now, and the preview article covers the opponent, so the page sticks to this game.
-    _intro=f'''<p class="lab">Lindale (15-0) plays Stephenville (15-0) for the Class 4A Division&nbsp;I state title. Lindale's chance to win, <b>{nx['win_prob']}%</b>, is an estimate built on MaxPreps ratings; single games swing a lot, so read it as a rough chance. Every playoff score is in the results below.</p>'''
+    # Win chance from MaxPreps ratings: their rating gap is the expected margin; gen.py turns it into a
+    # chance with the same 17-point game-to-game swing it uses for every playoff game.
+    _rt={r['team']:r['rating'] for r in odds}; _gap=_rt.get(nx['opponent'],0)-_rt.get('Lindale',0)
+    _wplab="Lindale's chance to win, from MaxPreps ratings"
+    _intro=f'''<p class="lab">Lindale (15-0) plays Stephenville (15-0) for the Class 4A Division&nbsp;I state title. Lindale's chance to win, <b>{nx['win_prob']}%</b>, comes from MaxPreps ratings: MaxPreps rates {e(nx['opponent'])} {_rt.get(nx['opponent'],0):.2f} and Lindale {_rt.get('Lindale',0):.2f}, so its ratings make {e(nx['opponent'] if _gap>0 else 'Lindale')} about a {abs(_gap):.0f}-point favorite, and with the usual game-to-game swing a gap that size works out to about {nx['win_prob']}% for Lindale. It's separate from the predictions in the preview. Single games swing a lot, so read it as a rough chance. Every playoff score is in the results below.</p>'''
     _mid=''; _alive=''; _roadnav=''
     _ups=''.join(f"<li>{e(r['winner'])} {e(r['score'])} over {e(r['loser'])}, which was favored by {r['pred_margin']:g}</li>" for r in ups)
     _charts=f'''<div class="two" id="charts">\n<section><h2>Biggest playoff upsets <span class="lab">(favorite by 7 or more)</span></h2><ul>{_ups}</ul></section>\n'''+chartsec[chartsec.index('<section><h2>Ratings vs. results'):]
@@ -404,7 +409,7 @@ tr[hidden]{{display:none!important}} .tog td{{border-top:0;padding-top:2px}} .to
 <section class="next" id="next">
 <div><span class="lab">Lindale's next game: {e(nx['round'])} round</span><span class="opp">{e(nx['opponent'])}</span><span>{e(nx['when'])}</span></div>
 <div><span class="lab">Site ({e({'Reported':'reported by a fan; stadium and time not yet confirmed by a news source'}.get(nx['site_status'],nx['site_status']))})</span><div>{e(nx['site'])}</div><span class="lab">{(format(nx['capacity'],',')+' seats, ') if nx['capacity'] else ''}about {nx['drive_miles']} miles and {e(nx['drive_time'])} from Lindale</span>{tix}</div>
-<div><span class="big">{nx['win_prob']}%</span><span class="lab">Lindale's chance to win</span></div>
+<div><span class="big">{nx['win_prob']}%</span><span class="lab">{_wplab}</span></div>
 </section>
 {artsec}{pvrsec}{wxhtml}<section id="watch"><h2>Key players</h2><h3 style="margin:0 0 8px;font-size:1rem">Lindale</h3><div class="plg">{mine}</div>{nextblock}<p class="lab" style="margin-top:8px">Stats come from local news reports, txhsfb.net game capsules and Dave Campbell's Texas Football (Tyler Morning Telegraph, ETBlitz, Longview News-Journal, Henderson News, High Plains Pundit). Lindale and Springtown season totals come from the Tyler Morning Telegraph’s Dec 10 semifinal preview (14 games for Lindale). TOTR Media’s Dec 11 preview adds Luis Lazcano and Springtown’s team sack and TFL totals; its Lindale numbers are 13-game totals, so the Tyler paper’s newer ones are kept. KMOO Sports’ live posts and fan reports fill in game details. Henderson-game lines come from the Tyler Morning Telegraph recap (Nov 28), KMOO Sports and fan reports. Springtown game lines come from the Wise County Messenger, Springtown Epigraph and GM Sports Media. Stats as of Dec 11; semifinal stats are from the Fort Worth Star-Telegram and Sports817 recaps and Spence & Co.'s player graphics, and Davis's TD is a fan report until a box score is published. Where no named players turned up in sources, the card says so. Most teams only have box scores, so this is not a scouting report. Updated by hand after each round.</p></section>
 {_mid}{_charts}
