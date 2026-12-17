@@ -79,9 +79,134 @@ ARTICLE=r'''<section class="art" id="preview"><span class="lab">State final prev
 </ol>
 <p>On the sidelines, Lindale coach Chris Cochran (84-41 at Lindale) faces Stephenville’s Sterling Doty (91-19 there, 124-40 overall). Lindale’s offense is run by coordinator Matt Cochran, on staff since 2013 and coordinator since 2018, and its defense by Chad Cooper, on staff since 2017 and coordinator since 2023. Cooper’s plan for Jordan’s offense: limit the explosive plays and tackle well (Tyler Morning Telegraph, Dec 16).</p>
 <p>Three ways it could go: a Lindale avalanche, a Stephenville squeeze, or a shootout in the 30s decided late, which may be the likeliest. The 1st quarter should tell which one it is.</p>
+<h3>My pick: Lindale 31, Stephenville 21</h3>
+<p>14-14 at halftime, then Lindale’s depth in the trenches and its playmakers combine to let the Eagles pull away late.</p>
+<p><b>Lindale keys</b></p>
+<ul>
+<li><b>Depth in the trenches:</b> a rotation up front that stays fresh late, when the game tips.</li>
+<li><b>Balance on offense:</b> Hank Thurman and the run game set up David Lindig’s throws, so Stephenville can’t sell out to stop one.</li>
+<li><b>Discipline on the edges:</b> the defense keeps Trot Jordan in the pocket and makes him beat them with his arm.</li>
+<li><b>The crowd:</b> a program back on the biggest stage, with a big East Texas crowd behind it in Arlington.</li>
+</ul>
+<p><b>Stephenville keys</b></p>
+<ul>
+<li><b>Championship experience:</b> the defending champions have been here and won, and the stage won’t rattle them.</li>
+<li><b>Second-half coaching:</b> Sterling Doty’s staff adjusts at halftime as well as anyone, and Stephenville has come back from early deficits all postseason.</li>
+<li><b>Trot Jordan:</b> the most dangerous player on the field. If he gets loose as a runner, Stephenville takes control.</li>
+<li><b>Speed on the outside:</b> Caden Monk and Adan Jergins can flip the game in a hurry if Lindale’s secondary slips.</li>
+</ul>
+<p class="lab">A simulated game built from both teams’ season numbers. It’s a fan’s pick, not a ratings forecast.</p>
+<details class="tb"><summary class="th"><b>Read the full game sim</b></summary>
+<h4>Score by quarter</h4>
+<div class="wrap"><table><thead><tr><th>Team</th><th class="n">1st</th><th class="n">2nd</th><th class="n">3rd</th><th class="n">4th</th><th class="n">Final</th></tr></thead><tbody>
+<tr><td>Stephenville</td><td class="n">7</td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n">21</td></tr>
+<tr><td>Lindale</td><td class="n">7</td><td class="n">7</td><td class="n">7</td><td class="n">10</td><td class="n">31</td></tr>
+</tbody></table></div>
+<h4>Scoring plays</h4>
+<div class="wrap"><table><thead><tr><th>Qtr</th><th>Time</th><th>Team</th><th>Play</th><th>Score</th></tr></thead><tbody>
+<tr><td>1st</td><td>8:41</td><td>Lindale</td><td>Hank Thurman 4-yd run (kick good)</td><td>LIN 7-0</td></tr>
+<tr><td>1st</td><td>2:15</td><td>Stephenville</td><td>Trot Jordan 11-yd run (kick good)</td><td>7-7</td></tr>
+<tr><td>2nd</td><td>9:03</td><td>Stephenville</td><td>Adan Jergins 38-yd pass from Jordan (kick good)</td><td>STE 14-7</td></tr>
+<tr><td>2nd</td><td>0:48</td><td>Lindale</td><td>Reed Carnathan 24-yd pass from David Lindig (kick good)</td><td>14-14</td></tr>
+<tr><td>3rd</td><td>7:22</td><td>Stephenville</td><td>Caden Monk 17-yd pass from Jordan (kick good)</td><td>STE 21-14</td></tr>
+<tr><td>3rd</td><td>1:09</td><td>Lindale</td><td>Thurman 2-yd run (kick good)</td><td>21-21</td></tr>
+<tr><td>4th</td><td>8:30</td><td>Lindale</td><td>27-yd field goal</td><td>LIN 24-21</td></tr>
+<tr><td>4th</td><td>2:41</td><td>Lindale</td><td>Lindig 9-yd run (kick good)</td><td>LIN 31-21</td></tr>
+</tbody></table></div>
+<h4>How the game plays out</h4>
+<p><b>1st quarter: Lindale strikes first, Stephenville answers.</b> Lindale opens on the ground, the way it has all postseason. Carter Hill gets loose on a jet sweep for 19 yards, and Thurman finishes a 10-play drive from 4 yards out. Stephenville’s first series goes nowhere, but Jordan finds a crease on a read option late in the quarter and scores from 11 yards. It is his one big run of the day. 7-7.</p>
+<p><b>2nd quarter: trading punches.</b> Stephenville’s passing game shows up. Jordan beats a blitz with a 38-yard strike to Jergins down the sideline, and the Yellow Jackets lead for the first time. Lincoln Laing and Camden Beason keep the next drive in check, with Laing sacking Jordan on 3rd down to force a punt. Lindig then leads a two-minute drive and hits Carnathan up the seam for 24 yards with 48 seconds left. 14-14 at the half, right on the pick.</p>
+<p><b>3rd quarter: Stephenville’s adjustment, Lindale’s answer.</b> Stephenville comes out of the locker room the way it has all playoffs. Quick throws to Monk move it 75 yards on the opening drive, and Monk scores on a 17-yard slant. Lindale answers with its signature drive: 12 plays, more than six minutes, almost all of it on the ground between Thurman and Brayden Davis. Thurman punches it in from 2 yards. 21-21 after three.</p>
+<p><b>4th quarter: the trenches take over.</b> Stephenville’s big offensive line has played almost every snap, and Lindale’s rotation up front starts to win. Carnathan sacks Jordan on 3rd down to force a punt, and Lindale drives into the red zone before Jackson Richmond gets home for a sack. Lindale’s kicker hits from 27 yards for the first lead since the 1st quarter. After a three-and-out, Lindig hits Hill for 41 yards, and two plays later keeps it on a zone read for a 9-yard TD with 2:41 left. Andre Foster intercepts Jordan at the Lindale 35 on the next drive, and Lindale runs out the clock.</p>
+<h4>Drive by drive</h4>
+<p>Each team has 9 possessions. Quarters are 12 minutes. Lindale receives the opening kickoff, and Stephenville gets the ball to start the 2nd half.</p>
+<p><b>1st quarter</b></p>
+<ol>
+<li><b>Lindale, 12:00, own 28: 10 plays, 72 yds, TD (7-0).</b> Isaac King returns the kickoff to the 28. On 2nd-and-8, Carter Hill takes a jet sweep 19 yds to midfield. Lindig keeps on 3rd-and-4 for 7, and Thurman carries five times on the drive, the last from 4 yds out.</li>
+<li><b>Stephenville, 8:41, own 25: 3 plays, 9 yds, punt.</b> Camden Beason stuffs Zyler McClendon for no gain, and Lincoln Laing runs Jordan down short of the sticks on 3rd-and-6.</li>
+<li><b>Lindale, 7:02, own 31: 5 plays, 22 yds, punt.</b> Jackson Richmond beats the tackle and drops Thurman for a 3-yd loss on 3rd-and-2. The punt is downed at the Stephenville 18.</li>
+<li><b>Stephenville, 4:58, own 18: 10 plays, 82 yds, TD (7-7).</b> On 3rd-and-7 from their own 31, Jordan hits Monk for 21. McClendon breaks a 15-yd run, and Jordan pulls the ball on a read option and scores from 11.</li>
+<li><b>Lindale, 2:15, own 30: 8 plays, 29 yds, turnover on downs.</b> Thurman and Davis move it to the Stephenville 42 as the quarter ends. Early in the 2nd quarter, Lindale goes for it on 4th-and-2, and Carter VanZandt fills the hole and stops Thurman for 1.</li>
+</ol>
+<p><b>2nd quarter</b></p>
+<ol start="6">
+<li><b>Stephenville, 11:20, own 41: 6 plays, 59 yds, TD (14-7 Stephenville).</b> McClendon runs for 9 and 7. On 2nd-and-10 from the Lindale 38, Lindale blitzes, and Jordan lofts it to Jergins down the sideline for the score.</li>
+<li><b>Lindale, 9:03, own 25: 8 plays, 26 yds, punt.</b> Lindig finds Carnathan for 14, but Richmond sacks him on 3rd-and-5 at the Stephenville 41 for an 8-yd loss. The punt pins Stephenville at its own 8.</li>
+<li><b>Stephenville, 5:40, own 8: 9 plays, 46 yds, punt.</b> Jordan works it out of the shadow of the goal line with short throws to Monk. On 3rd-and-6 at the Lindale 40, Laing comes free up the middle and sacks Jordan for 6. Stephenville punts into the end zone.</li>
+<li><b>Lindale, 2:05, own 20: 7 plays, 80 yds, TD (14-14).</b> The two-minute drive: Lindig to Hill for 18, a 12-yd swing pass to Thurman, a 14-yd Lindig scramble on 3rd-and-7, then Lindig to Carnathan up the seam for 24 with 48 seconds left.</li>
+<li><b>Stephenville, 0:48, own 30: 4 plays, 22 yds, end of half.</b> Two completions to Monk, then Jordan takes a knee at the Lindale 48.</li>
+</ol>
+<p><b>3rd quarter</b></p>
+<ol start="11">
+<li><b>Stephenville, 12:00, own 25: 11 plays, 75 yds, TD (21-14 Stephenville).</b> The adjustment drive. Jordan throws on rhythm: Monk catches three quick passes for 34 yds. McClendon converts a 4th-and-1 at the Lindale 38, and Monk scores on a 17-yd slant.</li>
+<li><b>Lindale, 7:22, own 27: 12 plays, 73 yds, TD (21-21).</b> The answer, 6:13 long. Davis runs for 11 and 8 while Thurman rests a series, Lindig sneaks for 2 on 4th-and-1 at the Stephenville 33, and Thurman carries four straight times to finish it from 2.</li>
+<li><b>Stephenville, 1:09, own 30: 7 plays, 26 yds, punt.</b> Jergins catches a 16-yd comeback to the Lindale 44 as the quarter ends. Early in the 4th, on 3rd-and-8 at the Lindale 36, Reed Carnathan comes off the edge and sacks Jordan for 8, and Stephenville punts to the Lindale 35.</li>
+</ol>
+<p><b>4th quarter</b></p>
+<ol start="14">
+<li><b>Lindale, 10:40, own 35: 7 plays, 55 yds, field goal (24-21 Lindale).</b> Thurman runs for 12 and 9, and Lindig hits Hill for 12 to the Stephenville 6. On 3rd-and-goal, Richmond sacks Lindig back to the 10, and Lindale’s kicker makes it from 27.</li>
+<li><b>Stephenville, 8:30, own 28: 3 plays, 3 yds, punt.</b> Beason drops McClendon for a 2-yd loss, and Jordan’s 3rd-down pass to Jergins is broken up by Colton Dunn.</li>
+<li><b>Lindale, 6:41, own 30: 7 plays, 70 yds, TD (31-21 Lindale).</b> Four runs move it to the Lindale 41 and run the clock. On 3rd-and-6, Lindig play-fakes and hits Hill for 41 to the Stephenville 18. Thurman runs for 9, and Lindig keeps it on a zone read for the last 9 with 2:41 left.</li>
+<li><b>Stephenville, 2:41, own 25: 8 plays, 40 yds, interception.</b> Jordan moves it quickly with throws to Monk and Jergins, then forces one over the middle, and Andre Foster picks it off at the Lindale 35 with 1:32 left.</li>
+<li><b>Lindale, 1:32, own 35: 3 plays, kneel-downs.</b> One Foster run for 9 and a first down, then two kneels end it.</li>
+</ol>
+<p><b>Final: Lindale 31, Stephenville 21.</b></p>
+<h4>Halftime adjustments</h4>
+<p><b>Stephenville:</b> the first half’s big plays came deep and on Jordan’s legs, so the Yellow Jackets go to tempo and quick throws to Monk to get the ball out before Lindale’s rush arrives. It works for one drive, then Lindale squeezes the short routes.</p>
+<p><b>Lindale’s defense:</b> coordinator Chad Cooper keeps a safety deep over Jergins after the 38-yd TD, trusts Laing and Beason to handle the run inside, and moves Carnathan to rush off the edge on passing downs. After the opening drive of the 3rd quarter, Stephenville gets 69 yds on its last three possessions.</p>
+<p><b>Lindale’s offense:</b> coordinator Matt Cochran leans on the run between the tackles, rotating Davis in to keep Thurman fresh, and saves the play-action shots to Hill for the 4th quarter, when Stephenville’s safeties start crowding the line.</p>
+<h4>Key storylines</h4>
+<ol>
+<li><b>Jordan is held to one big run.</b> Lindale keeps the edges and makes him beat them from the pocket. He still throws for two TDs, but his legs, the difference in the Davenport semifinal, are kept to 61 yards on his runs, 47 after two sacks.</li>
+<li><b>Lindale’s run game wears Stephenville down.</b> 266 rushing yards, a little above the Eagles’ playoff average of 255, with the biggest drives in the second half.</li>
+<li><b>Stephenville’s halftime adjustment works once.</b> The opening drive of the 3rd quarter is its best of the day, and then Lindale’s defense shuts it out the rest of the way, as it did to Pine Tree and Springtown after halftime.</li>
+<li><b>The untested parts hold up.</b> Lindale trails twice, wins a close game in the 4th quarter and gets a key field goal.</li>
+</ol>
+<h4>Projected stat lines</h4>
+<p><b>Lindale</b></p>
+<ul>
+<li>QB David Lindig: 11 of 17, 168 yds, 1 TD, 0 INT; 13 carries, 53 yds, 1 TD (67 on his runs, less two sacks and two kneel-downs)</li>
+<li>RB Hank Thurman: 28 carries, 143 yds, 2 TD; 2 catches, 18 yds</li>
+<li>RB Brayden Davis: 6 carries, 40 yds</li>
+<li>WR Carter Hill: 3 catches, 71 yds; 2 carries, 21 yds</li>
+<li>TE Reed Carnathan: 4 catches, 61 yds, 1 TD</li>
+<li>JB Ray: 2 catches, 18 yds</li>
+<li>RB/CB Andre Foster: 1 carry, 9 yds; 1 interception, 1 pass breakup</li>
+<li>LB Lincoln Laing: 16 tackles, 1 sack</li>
+<li>OLB Reed Carnathan: 6 tackles, 1 sack</li>
+<li>NG Camden Beason: 4 tackles, 2 for loss</li>
+<li>Colton Dunn: 7 tackles, 1 pass breakup</li>
+<li>KR Isaac King: 4 kickoff returns, 82 yds</li>
+</ul>
+<p><b>Stephenville</b></p>
+<ul>
+<li>QB Trot Jordan: 19 of 31, 241 yds, 2 TD, 1 INT; 15 carries, 47 yds, 1 TD (61 on his runs, less two sacks)</li>
+<li>WR Adan Jergins: 5 catches, 104 yds, 1 TD</li>
+<li>WR Caden Monk: 7 catches, 88 yds, 1 TD</li>
+<li>RB Zyler McClendon: 14 carries, 62 yds; 2 catches, 14 yds</li>
+<li>Others: 5 catches, 35 yds; 1 carry, 12 yds</li>
+<li>DE Jackson Richmond: 5 tackles, 2 sacks, 3 for loss</li>
+<li>LB Carter VanZandt: 14 tackles, including the 4th-down stop in the 2nd quarter</li>
+</ul>
+<h4>Team totals</h4>
+<div class="wrap"><table><thead><tr><th>Measure</th><th>Lindale</th><th>Stephenville</th></tr></thead><tbody>
+<tr><td>First downs</td><td>22</td><td>18</td></tr>
+<tr><td>Rushing</td><td>50 for 266</td><td>30 for 121</td></tr>
+<tr><td>Passing</td><td>11 of 17, 168</td><td>19 of 31, 241</td></tr>
+<tr><td>Total yards</td><td>434</td><td>362</td></tr>
+<tr><td>Plays</td><td>67</td><td>61</td></tr>
+<tr><td>Third downs</td><td>6 of 11</td><td>4 of 12</td></tr>
+<tr><td>Fourth downs</td><td>1 of 2</td><td>1 of 1</td></tr>
+<tr><td>Sacks made</td><td>2</td><td>2</td></tr>
+<tr><td>Turnovers</td><td>0</td><td>1</td></tr>
+<tr><td>Red zone</td><td>4 trips: 3 TD, 1 FG</td><td>2 trips: 2 TD</td></tr>
+<tr><td>Punts</td><td>2</td><td>4</td></tr>
+<tr><td>Penalties</td><td>5 for 40</td><td>6 for 50</td></tr>
+<tr><td>Time of possession</td><td>26:53</td><td>21:07</td></tr>
+</tbody></table></div>
+</details>
 <h3>Predictions</h3>
 <ul>
-<li><b>My pick: Lindale 31, Stephenville 21.</b> 14-14 at halftime, then Lindale’s depth in the trenches and its playmakers combine to let the Eagles pull away late.</li>
 <li><b>TXHSFB:</b> all four staff picks (Tony, Antony, Jason and Dave) are Stephenville, and its matchup model has Stephenville by 4 (<a href="https://txhsfb.net/?p=31286">state final preview</a>, Dec 13).</li>
 <li><b>Amarillo Globe-News (Randall Sweet):</b> Stephenville (<a href="https://www.amarillo.com/story/sports/high-school/football/2026/12/15/predicting-each-uil-football-state-championship-matchup-canadian-windthorst-motley-county-gordon/93186807007">picks for every state final</a>, Dec 15).</li>
 <li><b>Lone Star Football Ratings:</b> Stephenville by 7 (<a href="https://www.gilmermirror.com/2026/12/14/lone-star-football-ratings-state-championships-predictions/">state championship predictions</a> in the Gilmer Mirror, Dec 14).</li>
@@ -434,7 +559,7 @@ td.w{{white-space:normal;min-width:150px}} td small{{display:block;color:var(--m
 .hbars{{display:grid;gap:7px}} .hb{{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;font-size:.9rem}} .hb b{{text-align:right;font-variant-numeric:tabular-nums}}
 .track{{background:transparent;height:16px;display:block}} .track i{{display:block;height:100%;background:var(--bar);border-radius:3px}} .hb.me{{font-weight:600}} .hb.me .track i{{background:var(--accent)}}
 .pl{{display:block;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}} .pl b{{color:var(--accent)}} .pl span{{display:block;margin-top:2px;font-size:.9rem;color:var(--muted)}} .plg,.tg{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px;align-items:start}} .plg{{align-items:stretch}} .pl,.tc{{min-width:0;overflow-wrap:anywhere}} .tc{{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}} .tb{{margin:0 0 10px}} details.tb{{border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--panel)}} details.tb[open]{{padding-bottom:12px}} details.tb>summary{{cursor:pointer;margin:0;padding:10px 0;list-style:revert}} details.tb[open]>summary{{margin-bottom:2px}} details.tb>summary::-webkit-details-marker{{display:none}} details.tb>summary::before{{content:'\\25B8';color:var(--muted);transition:transform .15s}} details.tb[open]>summary::before{{transform:rotate(90deg)}} .tb .th{{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 6px}} .tb .th b{{font-size:1.05rem}} .tb.nx .th b{{color:var(--accent)}} .pl.wt{{grid-column:1/-1}} .pl.wt ul{{margin:4px 0 0 18px;padding:0}} .pl.wt li{{margin:3px 0}} .tc .th{{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}} .tc .th b{{color:var(--accent)}} .tc .chips{{display:flex;flex-wrap:wrap;gap:6px}} .tc ul{{margin:2px 0 0 18px;padding:0}} .tc li{{margin:3px 0}} .wc{{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px;margin-top:8px}} .wc summary{{cursor:pointer;padding:12px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}} .wc .rd{{color:var(--muted);font-size:.85rem}} .chip{{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}} .wc ul{{margin:4px 0 12px 18px;padding:0}} .wc li{{margin:3px 0}} .pp{{margin:0 0 6px;font-size:.92rem}}
-.art{{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:18px 20px}} .art h2{{margin:2px 0 8px}} .art .dek{{font-size:1.05rem;font-weight:600}} .art h3{{font-size:1.2rem;margin:18px 0 6px}} .art ul,.art ol{{max-width:70ch;margin:0 0 8px;padding-left:1.2em}} .art li{{margin:4px 0}} .art .wrap{{margin:4px 0 10px;max-width:70ch}} .art a{{color:var(--accent)}}
+.art{{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:18px 20px}} .art h2{{margin:2px 0 8px}} .art .dek{{font-size:1.05rem;font-weight:600}} .art h3{{font-size:1.2rem;margin:18px 0 6px}} .art h4{{font-size:1.05rem;margin:14px 0 4px}} .art details.tb{{max-width:70ch;margin:8px 0 12px}} .art details.tb>summary b{{color:var(--accent)}} .art ul,.art ol{{max-width:70ch;margin:0 0 8px;padding-left:1.2em}} .art li{{margin:4px 0}} .art .wrap{{margin:4px 0 10px;max-width:70ch}} .art a{{color:var(--accent)}}
 .only-small{{display:none}} .rnd{{margin:0 0 14px}} .rh{{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:0 0 6px;padding-top:8px;border-top:2px solid var(--line)}} .rh h3{{margin:0}} .tbp{{border:1px solid var(--line);border-radius:8px;padding:0 12px 4px;background:var(--panel)}} .tbp .th{{padding:8px 0}} .rnd .th{{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}} .rnd .th .rd{{font-size:.85rem}} .rnd details.tb>summary{{padding:8px 0}} .rnd .tb{{margin:0 0 6px}}
 @media (max-width:640px){{
 main{{padding:20px 14px 40px;gap:24px}} .art{{padding:14px}} .rnd .th .rd{{flex:1 1 100%}} h1{{font-size:1.7rem}} .logo{{width:68px}} .brand{{gap:12px}}
