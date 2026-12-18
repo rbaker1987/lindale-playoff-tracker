@@ -389,19 +389,20 @@ wxnav='<a href="#weather">Weather</a>' if wx else ''
 
 # All 12 UIL state finals (Ralph's ask, Dec 15): schedule and records from UIL's Dec 13 release; notes from
 # San Angelo LIVE!'s Dec 14 preview, texashsfootball.com and the Tyler Morning Telegraph's semifinal scores.
+# Final scores of the six games played Dec 16-17 added Dec 18 (Ralph's ask), each source linked in the note.
 FINALS=r"""<section class="art" id="finals"><h2>All 12 state finals this week</h2>
-<p class="dek">Every game is at AT&amp;T Stadium in Arlington, three a day, Wednesday through Saturday. A $20 ticket ($23 with fees) covers all three games that day.</p>
+<p class="dek">Every game is at AT&amp;T Stadium in Arlington, three a day, Wednesday through Saturday. A $20 ticket ($23 with fees) covers all three games that day. Wednesday’s and Thursday’s games are final; Friday’s three and Saturday’s three are still to play.</p>
 <h3>Wednesday, Dec 16</h3>
 <ul>
-<li><b>11 a.m., 1A Six-Man Division&nbsp;II: Motley County (13-1) vs. Strawn (12-2).</b> A rematch of the 2021 final, which Strawn won 73-28. Strawn has five titles; Motley County beat Richland Springs 84-78 in the semifinal.</li>
-<li><b>2 p.m., 1A Six-Man Division&nbsp;I: Jayton (13-1) vs. Gordon (13-0).</b> Champion vs. champion: Jayton won the last two Division&nbsp;II titles before moving up, and Gordon has won three straight Division&nbsp;I titles and 57 games in a row. Gordon scored 109 in its semifinal.</li>
-<li><b>7 p.m., 2A Division&nbsp;II: Windthorst (14-1) vs. Bremond (15-0).</b> Bremond has been No. 1 all season and is in its ninth final. Both teams score about 50 points a game.</li>
+<li><b>11 a.m., 1A Six-Man Division&nbsp;II: Motley County (13-1) vs. Strawn (12-2).</b> <b>Final: Strawn 46, Motley County 38.</b> Strawn scored the winning touchdown with 10 seconds left for its sixth title. It was a rematch of the 2021 final, which Strawn also won.</li>
+<li><b>2 p.m., 1A Six-Man Division&nbsp;I: Jayton (13-1) vs. Gordon (13-0).</b> <b>Final: Gordon 84, Jayton 64.</b> Gordon’s fourth straight Division&nbsp;I title. It was champion vs. champion: Jayton had won the last two Division&nbsp;II titles before moving up.</li>
+<li><b>7 p.m., 2A Division&nbsp;II: Windthorst (14-1) vs. Bremond (15-0).</b> <b>Final: Windthorst 40, Bremond 24.</b> Windthorst won its first title since 2020 with three first-quarter touchdowns, over a Bremond team that had been No. 1 all season.</li>
 </ul>
 <h3>Thursday, Dec 17</h3>
 <ul>
-<li><b>11 a.m., 3A Division&nbsp;II: Canadian (12-3) vs. Jefferson (14-1).</b> Canadian has won five state titles. East Texas’ Jefferson is back for the first time since its 1986 title and scores about 50 a game.</li>
-<li><b>3 p.m., 2A Division&nbsp;I: Muenster (14-1) vs. Shiner (15-0).</b> Their third straight meeting in the final. Muenster won the first two, 28-0 last year.</li>
-<li><b>7 p.m., 3A Division&nbsp;I: Gunter (14-1) vs. Columbus (15-0).</b> Gunter has five titles, the last in 2024. Columbus won its only other final, in 2024, and ended defending champion Yoakum’s run 28-14 in the semifinal.</li>
+<li><b>11 a.m., 3A Division&nbsp;II: Canadian (12-3) vs. Jefferson (14-1).</b> <b>Final: Jefferson 72, Canadian 21.</b> East Texas’ Jefferson won its first title since 1986, and its 72 points are a new record for a Class 3A final. The game was tied 21-21 in the second quarter before Jefferson scored the last 51 points.</li>
+<li><b>3 p.m., 2A Division&nbsp;I: Muenster (14-1) vs. Shiner (15-0).</b> <b>Final: Muenster 28, Shiner 24.</b> Muenster’s third straight title, all three over Shiner in the final. Shiner led 24-21 before Muenster’s late touchdown drive.</li>
+<li><b>7 p.m., 3A Division&nbsp;I: Gunter (14-1) vs. Columbus (15-0).</b> <b>Final: Columbus 14, Gunter 10.</b> Columbus finished 16-0 for its second title in three years. Neither team scored in the second half.</li>
 </ul>
 <h3>Friday, Dec 18</h3>
 <ul>
@@ -415,7 +416,7 @@ FINALS=r"""<section class="art" id="finals"><h2>All 12 state finals this week</h
 <li><b>3 p.m., 4A Division&nbsp;I: Lindale (15-0) vs. Stephenville (15-0).</b> Lindale’s game; the <a href="#preview">preview</a> is above.</li>
 <li><b>7 p.m., 6A Division&nbsp;I: Allen (15-0) vs. Katy (15-0).</b> The two have 14 state titles between them, nine for Katy and five for Allen. Katy’s last came in 2020; Allen is back for the first time since 2018.</li>
 </ul>
-<p class="lab">Schedule and records: <a href="https://www.uiltexas.org/press-releases/detail/uil-football-state-championships-information10">UIL, Dec 13</a>. Notes: <a href="https://sanangelolive.com/news/sports/2026-12-14/preview-look-each-weeks-12-state-football-finals">San Angelo LIVE! preview, Dec 14</a>, texashsfootball.com and the Tyler Morning Telegraph’s semifinal scores.</p>
+<p class="lab">Schedule and records: <a href="https://www.uiltexas.org/press-releases/detail/uil-football-state-championships-information10">UIL, Dec 13</a>. Notes: <a href="https://sanangelolive.com/news/sports/2026-12-14/preview-look-each-weeks-12-state-football-finals">San Angelo LIVE! preview, Dec 14</a>, texashsfootball.com and the Tyler Morning Telegraph’s semifinal scores. Final scores: <a href="http://sanangelolive.com/news/sports/2026-12-17/uil-football-state-championships-schedule-and-scores">San Angelo LIVE!, Dec 17</a> (Wednesday’s three), <a href="https://news-journal.com/2026/12/17/top-dogs-jefferson-rolls-past-canadian-72-21-to-win-3a-division-ii-title/">Longview News-Journal</a> (Jefferson), <a href="https://sports.yahoo.com/high-school-sports/articles/uil-state-football-championships-day-022500078.html">Dallas Morning News via Yahoo Sports</a> (Muenster) and <a href="https://texashsfootball.com/columbus-beats-gunter-for-second-state-title-in-three-years">Texas HS Football</a> (Columbus).</p>
 </section>"""
 _art=bool(nx) and nx['round']=='State final' and nx['opponent']=='Stephenville'
 artsec=ARTICLE.replace('give Lindale a 28% chance',f"give Lindale a {nx['win_prob']}% chance")+'\n'+FINALS+'\n' if _art else ''; artnav='<a href="#preview">Preview</a><a href="#finals">All finals</a>' if _art else ''
