@@ -221,10 +221,12 @@ ARTICLE=r'''<section class="art" id="preview"><span class="lab">State final prev
 <li><b>Amarillo Globe-News (Randall Sweet):</b> Stephenville (<a href="https://www.amarillo.com/story/sports/high-school/football/2026/12/15/predicting-each-uil-football-state-championship-matchup-canadian-windthorst-motley-county-gordon/93186807007">picks for every state final</a>, Dec 15).</li>
 <li><b>Lone Star Football Ratings:</b> Stephenville by 7 (<a href="https://www.gilmermirror.com/2026/12/14/lone-star-football-ratings-state-championships-predictions/">state championship predictions</a> in the Gilmer Mirror, Dec 14).</li>
 <li><b>Padilla Poll:</b> Stephenville by 10 (<a href="https://www.lavacacountytoday.com/sports/miscellaneous-sports-padilla-poll-picks-selected-state-championship-games">state final picks</a> in Lavaca County Today, Dec 15).</li>
+<li><b>Times Record News (Andy Mathis):</b> Lindale (<a href="https://www.timesrecordnews.com/story/sports/high-school/football/2026/12/15/uil-football-state-championship-picks-wfisd-gordon-strawn-motley-county/93232329007">picks for all 12 state title games</a>, Wichita Falls, Dec 15).</li>
+<li><b>Austin American-Statesman staff picks:</b> sports editor Richard Tijerina takes Lindale; reporters Colby Gordon and Shaun Chornobroff and correspondent Jay Plotkin take Stephenville (<a href="https://sports.yahoo.com/high-school-sports/articles/uil-playoff-predictions-katy-vs-170000053.html">title game picks</a> via Yahoo Sports, Dec 17).</li>
 <li><b>Massey Ratings projection:</b> Stephenville 38, Lindale 35 (as posted on the <a href="https://www.setxsports.com/ip/topic/270481-state-championship-central/">SETXsports.com state championship thread</a>, Dec 15).</li>
 <li><b>Texas HS Football playoff picks:</b> Stephenville to win the title, with Lindale as the leading challenger and the runner-up (<a href="https://texashsfootball.com/4a-d1-uil-playoff-preview-and-predictions">preseason playoff picks</a>, Nov 10).</li>
 </ul>
-<p class="lab">Every published pick so far except mine takes Stephenville. My pick is my own as a fan, separate from the ratings-based odds on this page. No new published picks turned up by Dec 18.</p>
+<p class="lab">Two published picks take Lindale, from Andy Mathis of the Times Record News and Richard Tijerina of the American-Statesman. Every other published pick takes Stephenville. My pick is my own as a fan, separate from the ratings-based odds on this page.</p>
 <h3>This team vs. the 2020 team</h3>
 <p>The 2020 team, the last Lindale team to reach a state final, set the old scoring record. This one is built differently.</p>
 <div class="wrap"><table><thead><tr><th>Measure</th><th>2020</th><th>2026</th></tr></thead><tbody>
