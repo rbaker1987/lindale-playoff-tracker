@@ -260,7 +260,6 @@ for r in results:
     _cls='lin' if me else 'stv' if sv else ('won' if r['fav_won'] else 'ups')
     g+=f'<circle cx="{X(r["pred_margin"]):.1f}" cy="{Y(r["actual_margin"]):.1f}" r="{7 if me or sv else 5}" class="{_cls}"><title>{e(r["winner"])} {e(r["score"])} {e(r["loser"])}. {e(r["favorite"])} was favored by {r["pred_margin"]:g}.</title></circle>'
     if r['actual_margin']>ymax: g+=f'<text x="{X(r["pred_margin"])+9:.1f}" y="{Y(ymax)+4:.1f}">won by {r["actual_margin"]}</text>'
-    if me: g+=f'<text x="{X(r["pred_margin"])+11:.1f}" y="{Y(r["actual_margin"])+4:.1f}" class="val">Lindale</text>'
 scsvg=f'<svg viewBox="0 0 {SW} {SH}" role="img" aria-label="Predicted versus actual margin for the favorite in each playoff game">{g}</svg>'
 # bracket
 reg=sorted([r for r in odds if r['region']=='II'],key=lambda r:r['slot'])
