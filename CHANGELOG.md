@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- CLAUDE.md's agents line now says the shared agents are linked into the PC's `.claude/agents` folder from a local clone of `claude-agents` (done Dec 18), so pulling that repo updates them; cloud sessions and routines still do each step themselves.
+
 ### Added
 
 - The "Lindale" text labels next to Lindale's dots on the Ratings vs. results scatterplot are gone, at Ralph's request (Dec 18), since the key already shows Lindale's team-colored dots.
