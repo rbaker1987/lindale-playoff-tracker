@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Game-day block shortened, at Ralph's request (Dec 19, "too wordy, make it bullet points with ability to expand for details"): each line is now a short bullet (Kickoff, Tickets, Lindale's side, Where Lindale fans park, Parking cost and lots, Gates and seats, Bags, Food and drink, Noisemakers, Also left at home, Travel weather, The drive, Crowd, Watch, Listen, Live stats) that taps open to the full details and sources. New Noisemakers line from the UIL's spectator page: handheld, man-made noisemakers such as cowbells, clackers and jugs with beads are allowed if they fit the clear bag policy and open for inspection; air horns, loud cups, whistles and propane-tank noisemakers are banned.
 - CLAUDE.md's agents line now says the shared agents are linked into the PC's `.claude/agents` folder from a local clone of `claude-agents` (done Dec 18), so pulling that repo updates them; cloud sessions and routines still do each step themselves.
 
 ### Added
