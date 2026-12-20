@@ -476,59 +476,113 @@ def _bracket(ts):  # one column per round still to play; a box per game, teams i
             out+='<div class="bbox">'+''.join(f'<div class="brow"><span>{e(r["team"])}</span><span>{pct(r[f])}</span></div>' for r in sorted([r for r in ts if r['slot']//size==k],key=lambda r:r['slot']))+'</div>'
         out+='</div></div>'
     return out
-# Season wrap-up (Ralph, Dec 20: "Make it a season wrap up page"): once Lindale has lost the state final, the page
-# turns into a mostly static record of the season. Official and reported info only, no odds, ratings, picks or
-# predictions (Ralph, Dec 20: "Make this page only official info no use for predictions or anything like that"). Hand-researched; later runs edit the text here, and fill in season
-# totals marked "pending" once they're published. No injury notes about players (Ralph's rule).
+# Season wrap-up (Ralph, Dec 20): once Lindale has lost the state final, the page is a Lindale-only record of the
+# season: a "15-1 State Finalist" banner, a season summary article, a game log with each game's box score, and final
+# season stats for every player. Official and reported info only: no odds, ratings, picks or predictions, no other
+# teams' results, no injury notes. Hand-researched; later runs fill in what's marked partial or pending.
 _lost=[r for r in results if r['loser']=='Lindale']  # _fin is reused for the next-game check above, so look the loss up again
 _wrap=bool(over and not champ and _lost and _lost[-1]['round']=='State final')
-WRAPFINAL=r'''<section class="art" id="final"><span class="lab">State final · Sat Dec 19, 2026 · AT&amp;T Stadium, Arlington</span><h2>Stephenville 38, Lindale 0</h2>
-<p class="dek">Lindale's best season ended one win short of the program's first state title.</p>
-<p>Stephenville (16-0) won its second straight Class 4A Division&nbsp;I title and its eighth in eight trips to a state final, and it hasn't given up a point in a title game in two years (it beat Kilgore 10-0 last December). The crowd of 39,217 was a record for a 4A state final.</p>
-<p>Lindale moved the ball in the first half and came away with nothing. Its 11-play opening drive took more than six minutes and ended on a 4th-down incompletion at the Stephenville 29, and two more drives ended on downs at the 30 and the 26. Stephenville led 17-0 at halftime on Trot Jordan's 1-yd run, his 24-yd TD pass to Caden Monk and Ethan Sanchez's 31-yd field goal with 3 seconds left. Jordan hit Adan Jergins for an 18-yd TD on the first drive of the 2nd half, and Zyler McClendon ran for 4th-quarter TDs of 4 and 3 yds. Lindale, which came in scoring 55.4 points a game in the playoffs, never reached the red zone, was 0 for 4 on 4th down and had 51 yds in the 2nd half.</p>
-<div class="two">
-<div><h3>Score by quarter</h3><div class="wrap"><table><thead><tr><th>Team</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">Final</th></tr></thead><tbody>
-<tr><td>Stephenville (16-0)</td><td class="n">0</td><td class="n">17</td><td class="n">7</td><td class="n">14</td><td class="n"><b>38</b></td></tr>
-<tr class="me"><td>Lindale (15-1)</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr></tbody></table></div></div>
-<div><h3>Team stats</h3><div class="wrap"><table><thead><tr><th>Stat</th><th class="n">Stephenville</th><th class="n">Lindale</th></tr></thead><tbody>
-<tr><td>Total yards</td><td class="n">437</td><td class="n">184</td></tr>
-<tr><td>Rushing</td><td class="n">36-186</td><td class="n">30-83</td></tr>
-<tr><td>Passing</td><td class="n">14-20, 251</td><td class="n">12-21, 101</td></tr>
-<tr><td>First downs</td><td class="n">21</td><td class="n">12</td></tr>
-<tr><td>3rd downs</td><td class="n">8 of 10</td><td class="n">4 of 11</td></tr>
-<tr><td>4th downs</td><td class="n">0 of 1</td><td class="n">0 of 4</td></tr>
-<tr><td>Time of possession</td><td class="n">25:25</td><td class="n">22:35</td></tr></tbody></table></div></div>
-</div>
-<h3>Lindale in the final</h3>
-<ul>
-<li><b>Passing:</b> David Lindig 11 of 20, 93 yds; Carson McKnight 1 of 1, 8 yds. No interceptions.</li>
-<li><b>Rushing:</b> Hank Thurman 21 for 67, Andre Foster 5 for 12, Lindig 3 for 5, Carter Hill 1 for -1.</li>
-<li><b>Receiving:</b> Brodee Copeland 4 for 32, Hill 2 for 23, Thurman 2 for 18, Jabraeon Ray 2 for 15, Reed Carnathan 2 for 13.</li>
-<li><b>Defense:</b> Colton Dunn 9 tackles; Lincoln Laing 8; Kalani Quitugua 6 and a TFL; Isaac King 6 solo and a pass breakup; Ike Fisher 5 and a sack.</li>
-<li><b>Returns:</b> Isaac King had 187 kickoff return yds.</li>
-<li><b>MVPs:</b> Stephenville QB Trot Jordan (offense: 14 of 20, 251 yds, 2 TD; 11 carries, 77 yds, 1 TD) and DE Jackson Richmond (defense: 7 tackles, 1 TFL).</li>
-</ul>
-<p class="lab" style="margin-top:8px">Sources: Big Country Preps box score, Dave Campbell's Texas Football game page, Tyler Morning Telegraph, KLTV, Texas HS Football and High School Football America, all Dec 19.</p>
+WRAPSTORY=r'''<section class="art" id="story"><span class="lab">Season summary · 2026</span><h2>The best season in Lindale history</h2>
+<p class="dek">Lindale went 15-1, won its first 15 games and reached the Class 4A Division&nbsp;I state final for the second time in school history.</p>
+<p>Stephenville, the defending champion, beat the Eagles 38-0 in the final at AT&amp;T Stadium in Arlington on Dec 19, in front of 39,217, a record crowd for a 4A state final. It was Lindale's first trip to a state final since 2020, when Argyle won 49-21 (Tyler Morning Telegraph, Texas HS Football).</p>
+<p>The regular season was the first 10-0 in school history, and three games came down to the end. Hank Thurman's 14-yd run with 2:15 left beat Whitehouse 46-42, David Lindig's 32-yd run with 36 seconds left beat rival Van 49-46, and the Eagles came back from 28-7 down in the 1st quarter to beat Kilgore 49-42, their first win over the Bulldogs since 2020. A 31-21 win over Jacksonville clinched the District 8-4A Division&nbsp;I title, Lindale's first since 2020 (Longview News-Journal, KLTV, Tyler Morning Telegraph, Lindale News).</p>
+<p>In the playoffs Lindale beat Kaufman 52-22, Wilmer-Hutchins 71-14 and Henderson 70-28, then district rival Pine Tree 35-7 in the Region&nbsp;II final and Springtown 49-13 in the state semifinal at Prosper. Before the final, the defense gave up 12.8 points a game in the playoffs (Tyler Morning Telegraph).</p>
+<p>The 15 wins are a school record, and so are the 740 points; the old scoring mark was 660, in 2020 (Tyler Morning Telegraph). Thurman ran for 1,955 yds and 34 TDs, and his game against Whitehouse set the school's single-game rushing record. Lindig finished with 31 wins as a starter, the most by a Lindale quarterback, and linebacker Lincoln Laing made 191.5 tackles. Season totals for every player are in the stats below.</p>
 </section>'''
-WRAPRECORDS=r'''<section id="records"><h2>Records and firsts</h2><ul>
-<li><b>15 wins:</b> a school record (Tyler Morning Telegraph).</li>
-<li><b>740 points:</b> a program record, about 46 a game over 16 games; the old mark was 660, in 2020 (Tyler Morning Telegraph).</li>
-<li><b>10-0 regular season:</b> the first in school history.</li>
-<li><b>State final:</b> Lindale's second, and its first since 2020, when Argyle won 49-21.</li>
-<li><b>Hank Thurman:</b> the school's single-game rushing record, 325 yds vs Whitehouse, and 34 rushing TDs this season.</li>
-<li><b>David Lindig:</b> 31 wins as Lindale's starting QB, the most in school history (Tyler Morning Telegraph).</li>
-<li><b>Team rushing:</b> about 4,300 yds, from Texas HS Football's 4,217 through 15 games plus 83 in the final.</li>
-</ul></section>'''
-# Lindale's key players: 16-game lines = Tyler Morning Telegraph totals through 15 games (Dec 16-17) plus the state
-# final box score (Big Country Preps, Dave Campbell's). "Pending" marks totals not published yet; fill them in later.
-WRAPPLAYERS=[
- ('QB David Lindig (Sr)','140 of 227, 2,186 passing yds, 28 TD, 6 INT; 81 carries, 459 yds, 10 TD. 31 wins as the starter, a school record.'),
- ('RB Hank Thurman (Sr)','310 carries, 1,955 yds, 34 TD; 18 catches, 328 yds, 5 TD.'),
- ('RB/CB Andre Foster (Sr)','101 carries, 865 yds, 13 TD. On defense, 27 tackles, 2 TFL, 3 INT, 1 FF, 1 FR.'),
- ('TE Reed Carnathan (Sr)','45 catches, 852 yds, 15 TD. On defense, 64 tackles, 7 sacks, 12 TFL, 3 FF, 1 FR, 1 INT.'),
- ('LB Lincoln Laing (Sr)','191.5 tackles, 10.5 sacks, 11 TFL, 2 FR.'),
- ('WR/DB Carter Hill (So)','25 catches, 348 yds, 4 TD; 20 carries, 205 yds, 1 TD.'),
+# Game log: Lindale's score by quarter comes from MaxPreps game pages unless the source says otherwise; stat lines come
+# from the game recaps named. Only the state final has a full published box score; the rest are marked partial.
+WRAPGAMES=[
+ dict(d='Aug 28',opp='at Hallsville',ty='Non-district',q=((21,10,6,0),(0,0,3,0)),lines=[
+  'Scoring: Lindig 77-yd TD pass to Reed Carnathan; Hank Thurman TD runs of 6 and 7 yds.'],
+  src='KLTV recap; quarters from MaxPreps',part='No box score or stat lines published; scoring plays only.'),
+ dict(d='Sep 4',opp='vs. Whitehouse',ty='Non-district',q=((0,14,19,13),(7,14,14,7)),lines=[
+  'Rushing: Hank Thurman 42 carries, 300 yds, 3 TD (KLTV later gave 325, a school record), including the go-ahead 14-yd TD with 2:15 left.',
+  'Passing: David Lindig 117 yds, 3 TD.','Receiving: Reed Carnathan 5 catches, 62 yds, 2 TD; Thurman 2 for 10.',
+  'Returns: Thurman 78-yd punt return TD.','Team: 76 plays, 28 first downs (MaxPreps).'],
+  src='Longview News-Journal; KLTV; quarters and team totals from MaxPreps',part='No full box score published.'),
+ dict(d='Sep 11',opp='at Van',ty='Non-district',q=((0,14,21,14),(6,13,13,14)),lines=[
+  'Passing: David Lindig 14 of 18, 292 yds, 4 TD. Rushing: Lindig 4 for 45, including the winning 32-yd TD with 36 seconds left; Hank Thurman 13 for 69, 1 TD; JB Ray 2-yd TD.',
+  'Receiving: JB Ray 5 catches, 107 yds, 2 TD; Reed Carnathan 4 for 112, 2 TD.','Defense: Carnathan 6 tackles, 1 TFL.'],
+  src='Tyler Morning Telegraph; quarters from MaxPreps',part='No full box score published. KLTV gave Lindig 288 passing yds.'),
+ dict(d='Sep 18',opp='vs. Chapel Hill',ty='District',q=((21,17,21,7),(0,13,7,14)),lines=[
+  'Rushing: Hank Thurman 23 carries, 241 yds, 4 TD (plus a 45-yd TD catch); TD runs by David Lindig, Cooper Wright and Carson McKnight.',
+  'Also: Mason Malone 35-yd FG; James Edwards fumble recovery in the end zone for a TD.'],
+  src='Longview News-Journal; KLTV; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Sep 25',opp='at Henderson',ty='District',q=((6,10,6,7),(7,14,0,0)),lines=[
+  'Henderson led 21-16 at halftime; Lindale won the 2nd half 13-0.'],
+  src='Henderson News; quarters from MaxPreps',part='No box score or Lindale stat lines published.'),
+ dict(d='Oct 2',opp='vs. Bullard',ty='District',q=((14,28,13,0),(0,7,7,14)),lines=[
+  'Rushing: Andre Foster 12 carries, 159 yds, 2 TD; Hank Thurman 2 TD (one a 48-yd catch); TD runs by Tanner Transier and Cooper Wright.',
+  'Passing: David Lindig 10 of 15, 140 yds, 3 TD. TD catches by Thurman, Carter Hill and Reed Carnathan.','Homecoming; 42-7 at halftime.'],
+  src='Longview News-Journal; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Oct 16',opp='at Pine Tree',ty='District',q=((0,14,7,24),(7,0,0,14)),lines=[
+  'Rushing: Hank Thurman 29 carries, 196 yds, 5 TD. Team: 291 rushing yds, 382 total, 21 first downs.',
+  'Passing: David Lindig 12-yd TD to Reed Carnathan. Special teams: JB Ray 59-yd punt return; Mason Malone 33-yd FG.'],
+  src='Longview News-Journal; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Oct 23',opp='vs. Kilgore',ty='District',q=((14,21,7,7),(28,7,0,7)),lines=[
+  'Hank Thurman 5 TD: runs of 58, 4, 24 and 43 yds and a 30-yd catch from David Lindig. Lindig 15-yd TD run and an 18-yd TD pass to Reed Carnathan.',
+  'Defense: Lincoln Laing fumble recovery on a kickoff forced by Wesley Butler; Andre Foster interception; Judson Beeler sack in the late stop.','Trailed 28-7 in the 1st quarter.'],
+  src='Tyler Morning Telegraph; quarters from MaxPreps',part='No box score or yardage for passing and receiving published.'),
+ dict(d='Oct 30',opp='at Palestine',ty='District',q=((21,7,21,7),(7,14,0,7)),lines=[
+  'Rushing: Andre Foster 21 carries, 216 yds, 3 TD; David Lindig 2 TD.','Passing: Lindig 12 of 17, 251 yds, 2 TD.',
+  'Receiving: Brodee Copeland 5 catches, 107 yds; Carter Hill 3 for 65, 1 TD; Reed Carnathan 3 for 65, 1 TD.',
+  'Line: Tye Hoecherl and Jovani Garcia 9 knockdown blocks each.'],
+  src='Tyler Morning Telegraph; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Nov 5',opp='vs. Jacksonville',ty='District',q=((14,3,7,7),(0,7,7,7)),lines=[
+  'Rushing: Andre Foster 23 carries, 176 yds, 4 TD.','Also: Mason Malone 27-yd FG; JB Ray interception. Clinched the district title and the first 10-0 regular season.'],
+  src='Tyler Morning Telegraph; KLTV; Lindale News; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Nov 13',opp='vs. Kaufman',ty='Playoff: bi-district',q=((14,21,14,3),(6,0,0,16)),lines=[
+  'Passing: David Lindig 11 of 15, 145 yds, 1 TD; 2 rushing TD.','Rushing: team 180 yds; Hank Thurman 13 for 56, 1 TD; Andre Foster 5 for 41, 1 TD; Carter Hill 7-yd TD.',
+  'Receiving: Reed Carnathan 4 catches, 67 yds, 1 TD.','Defense: Carnathan 6 tackles, 2 TFL, 89-yd interception return TD; Lincoln Laing 11.5 tackles, 1.5 sacks; Judson Beeler 10 tackles, 1 sack, 4 TFL; Justin Basham fumble recovery.',
+  'Also: Mason Malone 30-yd FG. Team: 340 total yds.'],
+  src='Tyler Morning Telegraph recap and Playoff Honor Roll; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Nov 20',opp='vs. Wilmer-Hutchins',ty='Playoff: area',q=((13,41,10,7),(7,0,0,7)),lines=[
+  'Team: 231 rushing yds and 231 passing.','Passing: David Lindig 134 yds, 3 TD (all in the 1st half); Adrian Shipman 50-yd TD pass to Bentley Johnson on the first play.',
+  'Rushing: Andre Foster 8 for 80, 2 TD; Hank Thurman 10 for 40; TD runs by JB Ray, Shipman and Brayden Davis.','Receiving: Thurman 2 catches, 70 yds, 1 TD; TD catches by Reed Carnathan and Carter Hill.',
+  'Defense: Kalani Quitugua 78-yd interception return TD. Also: Gavin Brown 31-yd FG.'],
+  src='Tyler Morning Telegraph; quarters worked out from its scoring summary (MaxPreps has none)',part='No full box score published.'),
+ dict(d='Nov 27',opp='vs. Henderson',ty='Playoff: regional',q=((14,14,35,7),(7,7,7,7)),lines=[
+  'Rushing: Hank Thurman 23 carries, 181 yds, 3 TD; Brayden Davis 3 for 112, 2 TD.','Passing: David Lindig 6 of 12, 199 yds, 4 TD, 1 INT.',
+  'Receiving: Reed Carnathan 2 catches, 153 yds, 2 TD; Thurman 2 for 19, 1 TD; Brodee Copeland 1 TD.','Also: Bentley Johnson recovered the opening kickoff. Team: 549 total yds; 42 straight points after a 14-14 tie.'],
+  src='Henderson News; KLTV; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Dec 4',opp='vs. Pine Tree',ty='Playoff: region final',q=((0,7,14,14),(7,0,0,0)),lines=[
+  'Rushing: team 246 yds, all five TDs on the ground; Hank Thurman 29 carries, 135 yds, 3 TD; David Lindig 8 for 71, 2 TD.',
+  'Defense: held Pine Tree to 149 yds and 33 after halftime; Judson Beeler forced fumble, Andre Foster recovery; Isaac King interception. Also: King 42-yd kickoff return.'],
+  src='Longview News-Journal; Tyler Morning Telegraph; quarters from MaxPreps',part='No full box score published.'),
+ dict(d='Dec 11',opp='vs. Springtown',ty='Playoff: state semifinal',q=((21,7,14,7),(0,13,0,0)),lines=[
+  'Rushing: team 286 yds; Hank Thurman 25 carries, 106 yds, 5 TD; Carter Hill 5 for 52; TD runs by David Lindig and Brayden Davis.',
+  'Passing: Lindig 6 of 9, 98 yds, 1 INT, including a 59-yd completion to Hill.','Defense: Lincoln Laing 22 tackles, a fumble return to the 1 and the 4th-down stop at the 2; fumble recoveries by Ike Fisher and Kalani Quitugua; Eric Williams recovered a muffed punt.'],
+  src='Longview News-Journal; MaxPreps',part='No full box score published.'),
 ]
+WRAPFINALBOX=r'''<div class="two">
+<div><h4>Team stats</h4><div class="wrap"><table><thead><tr><th>Stat</th><th class="n">Lindale</th><th class="n">Stephenville</th></tr></thead><tbody>
+<tr><td>Total yards</td><td class="n">184</td><td class="n">437</td></tr>
+<tr><td>Rushing</td><td class="n">30-83</td><td class="n">36-186</td></tr>
+<tr><td>Passing</td><td class="n">12-21, 101</td><td class="n">14-20, 251</td></tr>
+<tr><td>First downs</td><td class="n">12</td><td class="n">21</td></tr>
+<tr><td>3rd downs</td><td class="n">4 of 11</td><td class="n">8 of 10</td></tr>
+<tr><td>4th downs</td><td class="n">0 of 4</td><td class="n">0 of 1</td></tr>
+<tr><td>Time of possession</td><td class="n">22:35</td><td class="n">25:25</td></tr></tbody></table></div></div>
+<div><ul>
+<li><b>Passing:</b> David Lindig 11 of 20, 93 yds; Carson McKnight 1 of 1, 8 yds.</li>
+<li><b>Rushing:</b> Hank Thurman 21 for 67, Andre Foster 5 for 12, Lindig 3 for 5, Carter Hill 1 for -1.</li>
+<li><b>Receiving:</b> Brodee Copeland 4 for 32, Hill 2 for 23, Thurman 2 for 18, JB Ray 2 for 15, Reed Carnathan 2 for 13.</li>
+<li><b>Defense:</b> Colton Dunn 9 tackles; Lincoln Laing 8; Kalani Quitugua 6, 1 TFL; Isaac King 6, 1 PBU; JB Ray 5, 1 PBU; Eric Williams 5, 1 TFL; Ike Fisher 5, 1 sack; Luke Dawe 3; Foster, Hill and Jonah Rhodes 2 each; Camden Beason, Madden Mejia and Maddox Hobbs 1 each.</li>
+<li><b>Returns:</b> King 187 kickoff return yds.</li>
+</ul></div></div>
+<p>Lindale's three 1st-half drives ended on downs at the Stephenville 29, 30 and 26. Stephenville led 17-0 at halftime and never let Lindale into the red zone; Lindale was 0 for 4 on 4th down and had 51 yds after halftime. Stephenville QB Trot Jordan (offensive MVP) and DE Jackson Richmond (defensive MVP) were the game's MVPs.</p>'''
+def _wgame(g,last=False):
+    lq,oq=g['q']; lt,ot=sum(lq),sum(oq); res=('W' if lt>ot else 'L')+f' {lt}-{ot}'
+    opp=g['opp'].split(' ',1)[1]
+    qt=('<div class="wrap"><table><thead><tr><th>Team</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">Final</th></tr></thead><tbody>'
+        +f'<tr class="me"><td>Lindale</td>'+''.join(f'<td class="n">{x}</td>' for x in lq)+f'<td class="n">{lt}</td></tr>'
+        +f'<tr><td>{e(opp)}</td>'+''.join(f'<td class="n">{x}</td>' for x in oq)+f'<td class="n">{ot}</td></tr></tbody></table></div>')
+    body=(WRAPFINALBOX if last else '<ul>'+''.join(f'<li>{e(x)}</li>' for x in g['lines'])+'</ul>')
+    note=f'<p class="lab">Source: {e(g["src"])}.'+(f' Partial: {e(g["part"])}' if g.get('part') else ' Full box score.')+'</p>'
+    return (f'<details class="tb gl"{" open" if last else ""}><summary class="th"><b>{e(g["d"])} · {e(g["opp"])}</b> <span class="lab">{e(g["ty"])}</span> <b class="{"wl" if lt>ot else "ll"}">{res}</b></summary>'
+            +qt+body+note+'</details>')
+WRAPFINALGAME=dict(d='Dec 19',opp='vs. Stephenville',ty='Playoff: state final, AT&T Stadium',q=((0,0,0,0),(0,17,7,14)),lines=[],
+  src="Dave Campbell's Texas Football and Big Country Preps box scores; Tyler Morning Telegraph; Texas HS Football",part='')
 # Every Lindale player with published numbers (Ralph, Dec 20: "Publish as complete stats for all players as possible").
 # 16-game totals = Tyler Morning Telegraph season totals through 15 games (Dec 16 and 17 previews) plus the state final
 # box score (Dave Campbell's Texas Football, Big Country Preps). '-' = no number published (not zero). Partial rows say so.
@@ -563,28 +617,26 @@ elif champ: _endbody=f'''<header>
 elif _wrap:
     _wn=len(season); _rs=[r for r in season if not r['type'].startswith('Playoff')]; _po=[r for r in season if r['type'].startswith('Playoff')]
     _wl=lambda rs: f"{sum(1 for r in rs if r['margin']>0)}-{sum(1 for r in rs if r['margin']<0)}"
-    _pl=''.join(f'<div class="pl"><b>{e(nm)}</b><span>{e(ln)}</span></div>' for nm,ln in WRAPPLAYERS)
-    _endbody=f'''<header>
-{_brand.replace('Odds as of '+d,'Season final · '+d)}
-<nav aria-label="Page sections"><a href="#final">State final</a><a href="#season">Season</a><a href="#records">Records</a><a href="#players">Players</a><a href="#stats">Team stats</a><a href="#results">Results</a></nav>
-<p class="lab">Lindale finished <b>{w}-{n-w}</b>, the best record in school history, and lost the Class 4A Division&nbsp;I state final to Stephenville 38-0 on Dec 19. This page is now a wrap-up of the 2026 season.</p>
-</header>
-{WRAPFINAL}
-<section id="season"><h2>The season</h2>
-<p>Lindale went <b>{_wl(_rs)}</b> in the regular season and <b>{_wl(_po)}</b> in the playoffs, scoring <b>{sum(r['points_for'] for r in season)/_wn:.1f}</b> points a game and allowing <b>{sum(r['points_against'] for r in season)/_wn:.1f}</b>. In the playoffs it scored {sum(r['points_for'] for r in _po)} points and allowed {sum(r['points_against'] for r in _po)}.</p>
-{table(['Date','Opponent','Game type','Result','Margin'],[[r['date'],r['opponent'],r['type'],r['result'],f"{r['margin']:+d}"] for r in season],num=(4,),stack=True)}
-</section>
-{WRAPRECORDS}
-<section id="players"><h2>Key players' seasons</h2><div class="plg">{_pl}</div>
-<p class="lab" style="margin-top:8px">16-game lines add the state final box score (Big Country Preps, Dave Campbell's Texas Football) to the Tyler Morning Telegraph's season totals through 15 games (Dec 16 and 17). Every player's numbers are in Team stats below.</p></section>
-<section id="stats"><h2>Team stats, every player</h2>
+    _glog=''.join(_wgame(g) for g in WRAPGAMES)+_wgame(WRAPFINALGAME,last=True)
+    _wstats=f'''<section id="stats"><h2>Final season stats</h2>
 <p>Season totals for every Lindale player with published numbers: the Tyler Morning Telegraph's totals through 15 games plus the state final box score (Dave Campbell's Texas Football, Big Country Preps). Team totals: about 6,630 yds of offense, with 4,300 rushing and 2,329 passing (Tyler Morning Telegraph through 15 games, plus the final).</p>
 <h3>Passing</h3>{table(['Player','C-A','Yds','TD','INT','Note'],WRAPPASS,num=(2,3,4),stack=True,wrapc=(5,))}
 <h3>Rushing</h3>{table(['Player','Car','Yds','TD','Note'],WRAPRUSH,num=(1,2,3),stack=True,wrapc=(4,))}
 <h3>Receiving</h3>{table(['Player','Rec','Yds','TD','Note'],WRAPREC,num=(1,2,3),stack=True,wrapc=(4,))}
 <h3>Defense</h3>{table(['Player','Tackles','TFL','Sacks','INT','Other'],WRAPDEF,num=(1,2,3,4),stack=True,wrapc=(5,))}
-<p class="lab" style="margin-top:8px">A dash means no number has been published, not zero. FF is forced fumbles, FR fumble recoveries, TFL tackles for loss. Still pending: kicking (Madden Mejia, Gavin Brown), punting, season return yards, most players' pass breakups, and season receiving for JB Ray and others. MaxPreps has only the Springtown game entered so far. These will be filled in when official season stats come out.</p></section>
-<section id="results"><h2>Playoff results, all teams</h2>{table(['Round','Region','Winner','Score','Loser'],[[r['round'],r['region'],r['winner'],r['score'],r['loser']] for r in results],stack=True)}</section>
+<p class="lab" style="margin-top:8px">A dash means no number has been published, not zero. FF is forced fumbles, FR fumble recoveries, TFL tackles for loss. Still pending: kicking (Madden Mejia, Gavin Brown), punting, season return yards, most players' pass breakups, and season receiving for JB Ray and others. MaxPreps has only the Springtown game entered so far. These will be filled in when official season stats come out.</p></section>'''
+    _endbody=f'''<header>
+<div class="banner" role="img" aria-label="Lindale Eagles 2026: {w}-{n-w}, Class 4A Division I state finalist"><span class="bn">{w}-{n-w}</span><span class="bt">State Finalist</span><span class="bs">2026 · Class 4A Division&nbsp;I</span></div>
+{_brand.replace('Odds as of '+d,'Season final · '+d).replace('playoff tracker</h1>','2026 season</h1>')}
+<nav aria-label="Page sections"><a href="#story">Season summary</a><a href="#games">Game log</a><a href="#stats">Season stats</a></nav>
+</header>
+{WRAPSTORY}
+<section id="games"><h2>Game log</h2>
+<p>Lindale went <b>{_wl(_rs)}</b> in the regular season and <b>{_wl(_po)}</b> in the playoffs, scoring <b>{sum(r['points_for'] for r in season)/_wn:.1f}</b> points a game and allowing <b>{sum(r['points_against'] for r in season)/_wn:.1f}</b>. Open a game for its score by quarter and Lindale's stat lines.</p>
+{_glog}
+<p class="lab" style="margin-top:8px">Scores by quarter come from MaxPreps game pages unless a game says otherwise. Stat lines come from the newspaper and TV recaps named under each game. Only the state final has a full published box score so far; the other games are marked partial and will be filled in if box scores are published.</p>
+</section>
+{_wstats}
 '''
 elif len(odds)==1: _endbody=f'''<header>
 {_brand}
@@ -697,7 +749,7 @@ td.w{{white-space:normal;min-width:150px}} td small{{display:block;color:var(--m
 .track{{background:transparent;height:16px;display:block}} .track i{{display:block;height:100%;background:var(--bar);border-radius:3px}} .hb.me{{font-weight:600}} .hb.me .track i{{background:var(--accent)}}
 .pl{{display:block;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}} .pl b{{color:var(--accent)}} .pl span{{display:block;margin-top:2px;font-size:.9rem;color:var(--muted)}} .plg,.tg{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px;align-items:start}} .plg{{align-items:stretch}} .pl,.tc{{min-width:0;overflow-wrap:anywhere}} .tc{{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}} .tb{{margin:0 0 10px}} details.tb{{border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--panel)}} details.tb[open]{{padding-bottom:12px}} details.tb>summary{{cursor:pointer;margin:0;padding:10px 0;list-style:revert}} details.tb[open]>summary{{margin-bottom:2px}} details.tb>summary::-webkit-details-marker{{display:none}} details.tb>summary::before{{content:'\\25B8';color:var(--muted);transition:transform .15s}} details.tb[open]>summary::before{{transform:rotate(90deg)}} .tb .th{{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0 0 6px}} .tb .th b{{font-size:1.05rem}} .tb.nx .th b{{color:var(--accent)}} .pl.wt{{grid-column:1/-1}} .pl.wt ul{{margin:4px 0 0 18px;padding:0}} .pl.wt li{{margin:3px 0}} .tc .th{{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}} .tc .th b{{color:var(--accent)}} .tc .chips{{display:flex;flex-wrap:wrap;gap:6px}} .tc ul{{margin:2px 0 0 18px;padding:0}} .tc li{{margin:3px 0}} .wc{{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 14px;margin-top:8px}} .wc summary{{cursor:pointer;padding:12px 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}} .wc .rd{{color:var(--muted);font-size:.85rem}} .chip{{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:1px 8px}} .wc ul{{margin:4px 0 12px 18px;padding:0}} .wc li{{margin:3px 0}} .pp{{margin:0 0 6px;font-size:.92rem}}
 .art{{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:18px 20px}} .art h2{{margin:2px 0 8px}} .art .dek{{font-size:1.05rem;font-weight:600}} ul.gd{{list-style:none;padding:0;margin:6px 0 0;max-width:75ch}} ul.gd>li{{border-bottom:1px solid var(--line)}} ul.gd summary{{cursor:pointer;padding:9px 0;list-style:none}} ul.gd summary::-webkit-details-marker{{display:none}} ul.gd summary::before{{content:'\\25B8';color:var(--muted);display:inline-block;width:1.1em;transition:transform .15s}} ul.gd details[open]>summary::before{{transform:rotate(90deg)}} ul.gd summary b{{color:var(--accent)}} ul.gd details>div{{padding:0 0 10px 1.1em}} .art h3{{font-size:1.2rem;margin:18px 0 6px}} .art h4{{font-size:1.05rem;margin:14px 0 4px}} .art details.tb{{max-width:70ch;margin:8px 0 12px}} .art details.tb>summary b{{color:var(--accent)}} .art ul,.art ol{{max-width:70ch;margin:0 0 8px;padding-left:1.2em}} .art li{{margin:4px 0}} .art .wrap{{margin:4px 0 10px;max-width:70ch}} .art a{{color:var(--accent)}}
-.only-small{{display:none}} .rnd{{margin:0 0 14px}} .rh{{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:0 0 6px;padding-top:8px;border-top:2px solid var(--line)}} .rh h3{{margin:0}} .tbp{{border:1px solid var(--line);border-radius:8px;padding:0 12px 4px;background:var(--panel)}} .tbp .th{{padding:8px 0}} .rnd .th{{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}} .rnd .th .rd{{font-size:.85rem}} .rnd details.tb>summary{{padding:8px 0}} .rnd .tb{{margin:0 0 6px}}
+.banner{{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;background:#003399;color:#fff;border-radius:8px;padding:14px 20px;margin:0 0 14px;border-bottom:4px solid #0b0d12}} .banner .bn{{font-family:var(--display);font-weight:600;font-size:2.6rem;line-height:1}} .banner .bt{{font-family:var(--display);font-weight:600;font-size:2rem;line-height:1;text-transform:uppercase;letter-spacing:.04em}} .banner .bs{{flex:1 1 100%;font-size:.85rem;opacity:.9}} details.gl{{max-width:none;margin:6px 0}} details.gl>summary{{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}} details.gl .wl{{color:var(--accent)}} details.gl .ll{{color:var(--upset)}} details.gl .wrap{{margin:4px 0 8px;max-width:420px}} h4{{font-family:var(--display);font-weight:600;font-size:1.05rem;margin:6px 0}} .only-small{{display:none}} .rnd{{margin:0 0 14px}} .rh{{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:0 0 6px;padding-top:8px;border-top:2px solid var(--line)}} .rh h3{{margin:0}} .tbp{{border:1px solid var(--line);border-radius:8px;padding:0 12px 4px;background:var(--panel)}} .tbp .th{{padding:8px 0}} .rnd .th{{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}} .rnd .th .rd{{font-size:.85rem}} .rnd details.tb>summary{{padding:8px 0}} .rnd .tb{{margin:0 0 6px}}
 @media (max-width:640px){{
 main{{padding:20px 14px 40px;gap:24px}} .art{{padding:14px}} .rnd .th .rd{{flex:1 1 100%}} h1{{font-size:1.7rem}} .logo{{width:68px}} .brand{{gap:12px}}
 .stack table,.stack tbody{{display:block;width:100%}} .stack thead{{display:none}}
