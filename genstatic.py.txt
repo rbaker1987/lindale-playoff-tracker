@@ -477,7 +477,8 @@ def _bracket(ts):  # one column per round still to play; a box per game, teams i
         out+='</div></div>'
     return out
 # Season wrap-up (Ralph, Dec 20: "Make it a season wrap up page"): once Lindale has lost the state final, the page
-# turns into a mostly static record of the season. Hand-researched; later runs edit the text here, and fill in season
+# turns into a mostly static record of the season. Official and reported info only, no odds, ratings, picks or
+# predictions (Ralph, Dec 20: "Make this page only official info no use for predictions or anything like that"). Hand-researched; later runs edit the text here, and fill in season
 # totals marked "pending" once they're published. No injury notes about players (Ralph's rule).
 _lost=[r for r in results if r['loser']=='Lindale']  # _fin is reused for the next-game check above, so look the loss up again
 _wrap=bool(over and not champ and _lost and _lost[-1]['round']=='State final')
@@ -523,19 +524,29 @@ WRAPRECORDS=r'''<section id="records"><h2>Records and firsts</h2><ul>
 WRAPPLAYERS=[
  ('QB David Lindig (Sr)','140 of 227, 2,186 passing yds, 28 TD, 6 INT; 81 carries, 459 yds, 10 TD. 31 wins as the starter, a school record.'),
  ('RB Hank Thurman (Sr)','310 carries, 1,955 yds, 34 TD; 18 catches, 328 yds, 5 TD.'),
- ('RB/CB Andre Foster (Sr)','101 carries, 865 yds, 13 TD. On defense, 25 tackles, 3 INT, 1 FF, 1 FR through 15 games; the final is pending.'),
- ('TE Reed Carnathan (Sr)','45 catches, 852 yds, 15 TD. On defense, 64 tackles, 7 sacks, 12 TFL through 15 games; the final is pending.'),
- ('LB Lincoln Laing (Sr)','About 191 tackles: 161.5 through 14 games, 22 vs Springtown and 8 in the final. Sacks and official totals pending.'),
+ ('RB/CB Andre Foster (Sr)','101 carries, 865 yds, 13 TD. On defense, 27 tackles, 2 TFL, 3 INT, 1 FF, 1 FR.'),
+ ('TE Reed Carnathan (Sr)','45 catches, 852 yds, 15 TD. On defense, 64 tackles, 7 sacks, 12 TFL, 3 FF, 1 FR, 1 INT.'),
+ ('LB Lincoln Laing (Sr)','191.5 tackles, 10.5 sacks, 11 TFL, 2 FR.'),
  ('WR/DB Carter Hill (So)','25 catches, 348 yds, 4 TD; 20 carries, 205 yds, 1 TD.'),
 ]
-WRAPPICKS=r'''<section id="picks"><h2>How the picks did</h2><ul>
-<li><b>My pick:</b> Lindale 31, Stephenville 21.</li>
-<li><b>MaxPreps ratings:</b> Stephenville by about 10, which gave Lindale a 28% chance on this page.</li>
-<li><b>TXHSFB:</b> Stephenville by 4 in its model; all four staff picks took Stephenville.</li>
-<li><b>Lone Star Football Ratings:</b> Stephenville by 7.</li>
-<li><b>Padilla Poll:</b> Stephenville by 10.</li>
-<li><b>Other published picks:</b> two took Lindale (Andy Mathis of the Times Record News and Richard Tijerina of the Austin American-Statesman); the rest took Stephenville.</li>
-</ul><p class="lab" style="margin-top:8px">Stephenville won by 38, well past every published margin.</p></section>'''
+# Every Lindale player with published numbers (Ralph, Dec 20: "Publish as complete stats for all players as possible").
+# 16-game totals = Tyler Morning Telegraph season totals through 15 games (Dec 16 and 17 previews) plus the state final
+# box score (Dave Campbell's Texas Football, Big Country Preps). '-' = no number published (not zero). Partial rows say so.
+# Fill in kicking, punting, returns and other pending numbers when official season stats come out.
+WRAPPASS=[['David Lindig','140-227','2,186','28','6',''],['Carson McKnight','1-1','8','0','0','State final only']]
+WRAPRUSH=[['Hank Thurman','310','1,955','34',''],['Andre Foster','101','865','13',''],['David Lindig','81','459','10',''],
+ ['Brayden Davis','47','334','4','Through 15 games; no carries in the final'],['Carter Hill','20','205','1','']]
+WRAPREC=[['Reed Carnathan','45','852','15',''],['Carter Hill','25','348','4',''],['Hank Thurman','18','328','5',''],
+ ['Brodee Copeland','23','286','2',''],['Kalani Quitugua','15','150','1','Through 15 games; no catches in the final'],
+ ['JB Ray','2','15','0','State final only; season total not published']]
+WRAPDEF=[['Lincoln Laing','191.5','11','10.5','-','2 FR'],['Colton Dunn','79','3','-','-','2 FF'],
+ ['Judson Beeler','69.5','14','3.5','1','3 FF; through 14 games (Dec 10)'],['Reed Carnathan','64','12','7','1','3 FF, 1 FR'],
+ ['JB Ray','56','-','-','1','12 pass breakups (Texas HS Football through 15 games, plus 1 in the final)'],
+ ['Eric Williams','56','10','5','-','1 FF'],['James Edwards','47.5','4','1.5','-',''],['Ike Fisher','42','5','2','-','2 FR'],
+ ['Isaac King','40','2','-','1','187 kickoff return yds in the final'],['Wesley Butler','37','3','-','-',''],
+ ['Jonah Rhodes','36','5','-','-',''],['Luke Dawe','35.5','3','-','-','1 FF'],['Kalani Quitugua','35','3','-','3','1 FF, 1 FR'],
+ ['Andre Foster','27','2','-','3','1 FF, 1 FR'],['Maddox Hobbs','25','4','1','-',''],['Camden Beason','7','1','1','-',''],
+ ['Brodee Copeland','6','-','-','-',''],['Carter Hill','2','-','-','-','State final only'],['Madden Mejia','1','-','-','-','State final only']]
 if not over: _endbody=''
 elif champ: _endbody=f'''<header>
 {_brand}
@@ -553,11 +564,9 @@ elif _wrap:
     _wn=len(season); _rs=[r for r in season if not r['type'].startswith('Playoff')]; _po=[r for r in season if r['type'].startswith('Playoff')]
     _wl=lambda rs: f"{sum(1 for r in rs if r['margin']>0)}-{sum(1 for r in rs if r['margin']<0)}"
     _pl=''.join(f'<div class="pl"><b>{e(nm)}</b><span>{e(ln)}</span></div>' for nm,ln in WRAPPLAYERS)
-    _wcharts=chartsec[chartsec.index('<section><h2>Ratings vs. results'):].replace('Ratings vs. results so far','Ratings vs. results').replace(' so far.','.')
-    _wups=''.join(f"<li>{e(r['winner'])} {e(r['score'])} over {e(r['loser'])}, which was favored by {r['pred_margin']:g}</li>" for r in ups)
     _endbody=f'''<header>
 {_brand.replace('Odds as of '+d,'Season final · '+d)}
-<nav aria-label="Page sections"><a href="#final">State final</a><a href="#season">Season</a><a href="#records">Records</a><a href="#players">Players</a><a href="#picks">Picks</a><a href="#results">Results</a><a href="#charts">Charts</a></nav>
+<nav aria-label="Page sections"><a href="#final">State final</a><a href="#season">Season</a><a href="#records">Records</a><a href="#players">Players</a><a href="#stats">Team stats</a><a href="#results">Results</a></nav>
 <p class="lab">Lindale finished <b>{w}-{n-w}</b>, the best record in school history, and lost the Class 4A Division&nbsp;I state final to Stephenville 38-0 on Dec 19. This page is now a wrap-up of the 2026 season.</p>
 </header>
 {WRAPFINAL}
@@ -567,12 +576,15 @@ elif _wrap:
 </section>
 {WRAPRECORDS}
 <section id="players"><h2>Key players' seasons</h2><div class="plg">{_pl}</div>
-<p class="lab" style="margin-top:8px">16-game lines add the state final box score (Big Country Preps, Dave Campbell's Texas Football) to the Tyler Morning Telegraph's season totals through 15 games (Dec 16 and 17). Official season totals aren't published yet; lines marked pending will be filled in when they are.</p></section>
-{WRAPPICKS}
-<section id="results"><h2>Playoff results, all teams</h2>{allres.replace('<h3>Playoff results, all teams</h3>','')}</section>
-<div class="two" id="charts">
-<section><h2>Biggest playoff upsets <span class="lab">(favorite by 7 or more)</span></h2><ul>{_wups}</ul></section>
-{_wcharts}
+<p class="lab" style="margin-top:8px">16-game lines add the state final box score (Big Country Preps, Dave Campbell's Texas Football) to the Tyler Morning Telegraph's season totals through 15 games (Dec 16 and 17). Every player's numbers are in Team stats below.</p></section>
+<section id="stats"><h2>Team stats, every player</h2>
+<p>Season totals for every Lindale player with published numbers: the Tyler Morning Telegraph's totals through 15 games plus the state final box score (Dave Campbell's Texas Football, Big Country Preps). Team totals: about 6,630 yds of offense, with 4,300 rushing and 2,329 passing (Tyler Morning Telegraph through 15 games, plus the final).</p>
+<h3>Passing</h3>{table(['Player','C-A','Yds','TD','INT','Note'],WRAPPASS,num=(2,3,4),stack=True,wrapc=(5,))}
+<h3>Rushing</h3>{table(['Player','Car','Yds','TD','Note'],WRAPRUSH,num=(1,2,3),stack=True,wrapc=(4,))}
+<h3>Receiving</h3>{table(['Player','Rec','Yds','TD','Note'],WRAPREC,num=(1,2,3),stack=True,wrapc=(4,))}
+<h3>Defense</h3>{table(['Player','Tackles','TFL','Sacks','INT','Other'],WRAPDEF,num=(1,2,3,4),stack=True,wrapc=(5,))}
+<p class="lab" style="margin-top:8px">A dash means no number has been published, not zero. FF is forced fumbles, FR fumble recoveries, TFL tackles for loss. Still pending: kicking (Madden Mejia, Gavin Brown), punting, season return yards, most players' pass breakups, and season receiving for JB Ray and others. MaxPreps has only the Springtown game entered so far. These will be filled in when official season stats come out.</p></section>
+<section id="results"><h2>Playoff results, all teams</h2>{table(['Round','Region','Winner','Score','Loser'],[[r['round'],r['region'],r['winner'],r['score'],r['loser']] for r in results],stack=True)}</section>
 '''
 elif len(odds)==1: _endbody=f'''<header>
 {_brand}

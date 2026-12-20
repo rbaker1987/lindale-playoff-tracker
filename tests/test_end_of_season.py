@@ -160,10 +160,11 @@ def test_page_becomes_a_season_wrap_up_when_lindale_loses_the_state_final(tmp_pa
                                 "result": "L 35-42", "points_for": 35, "points_against": 42, "margin": -7}]
     page = build(tmp_path, odds=odds, results=results, season=season)
     assert_page_is_sound(page)
-    assert section_order(page) == ["final", "season", "records", "players", "picks", "results", "charts"]
+    assert section_order(page) == ["final", "season", "records", "players", "stats", "results"]
     assert "This page is now a wrap-up of the 2026 season." in page
     assert "Season final · " in page and "Odds as of" not in page
     for gone in ("title favorite", 'id="path"', "Every team still alive", 'id="weather"', 'id="watch"',
-                 "Lindale's next game", "Title odds, top eight teams"):
+                 "Lindale's next game", "Title odds, top eight teams", 'id="picks"', 'id="charts"',
+                 "Ratings vs. results", "Ratings call", "favored by", "chance"):
         assert gone not in page, gone
     assert "injur" not in visible_text(page).lower()
