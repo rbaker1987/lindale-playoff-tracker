@@ -670,7 +670,7 @@ elif _wrap:
 </header>
 {WRAPSTORY}
 {COACHSEC_TOP}{table(['Season','Record','Playoffs'],COACHROWS,num=(1,),stack=True,wrapc=(2,))}
-<p class="lab" style="margin-top:8px">Season records are from MaxPreps, except 2020, which is 13-3 from UIL's schedule, KRLD's 2020 championship guide and the final (MaxPreps lists 14-3). Playoff rounds come from news reports (Tyler Morning Telegraph, KLTV, KRLD), the season records and, for the 2018 and 2024 scores, the Texas High School Football History site. Lindale's full playoff history before 2017 hasn't been found in an official source yet, so it isn't totaled here.</p></section>
+<p class="lab" style="margin-top:8px">Season records are from MaxPreps, except 2020, which is 13-3 from UIL's schedule, KRLD's 2020 championship guide and the final. Playoff rounds come from news reports (Tyler Morning Telegraph, KLTV, KRLD), the season records and, for the 2018 and 2024 scores, the Texas High School Football History site. Lindale's full playoff history before 2017 hasn't been found in an official source yet, so it isn't totaled here.</p></section>
 <section id="games"><h2>Game log</h2>
 <p>Lindale went <b>{_wl(_rs)}</b> in the regular season and <b>{_wl(_po)}</b> in the playoffs, scoring <b>{sum(r['points_for'] for r in season)/_wn:.1f}</b> points a game and allowing <b>{sum(r['points_against'] for r in season)/_wn:.1f}</b>. Open a game for its score by quarter and Lindale's stat lines.</p>
 {_glog}
