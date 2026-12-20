@@ -23,7 +23,9 @@ if over:  # no next game: any road rows left over are for rounds Lindale won't p
     else:
         _w=sum(1 for r in season if r['margin']>0); _rec=f" and finished {_w}-{len(season)-_w}" if season and season[-1]['margin']<0 else ''  # record, once the loss is in the season table
         endnote="Lindale's season is over"+(f": it lost to {e(_fin['winner'])} {e(_fin['score'])} in {e(_in(_fin['round']))}{_rec}." if _fin else '.')
-        if fav: endnote+=f" {e(fav['team'])} is the title favorite at {pct(fav['p_title'])}. Odds are estimates from simulated brackets built on MaxPreps ratings; single games swing a lot, so read them as rough chances. Refreshed after each round."
+        if _fin and _fin['round']=='State final': endnote+=" The 15 wins are a school record, and it was Lindale’s second trip to a state final, the first since 2020 (Tyler Morning Telegraph)."
+        if fav and len(odds)==1: endnote+=f" {e(fav['team'])} won the Class 4A Division&nbsp;I state title and finished {e(fav['record'])}. The season is over; this page is now a record of the 2026 playoffs."
+        elif fav: endnote+=f" {e(fav['team'])} is the title favorite at {pct(fav['p_title'])}. Odds are estimates from simulated brackets built on MaxPreps ratings; single games swing a lot, so read them as rough chances. Refreshed after each round."
 # Next opponent not decided yet (its game is still to play): the next-game box names every possible
 # opponent and gives Lindale's overall chance to win that round; the key-player cards show each of them.
 _nxr=[r for r in path if nx and r['round']==nx['round'] and not r['opponent'].startswith('All others')] if nx else []
@@ -442,9 +444,9 @@ _out=lin is None  # Lindale knocked out: no bold Lindale rows, no note about bol
 # Page pieces used by both layouts (Lindale alive, season over). Refresh runs edit their text here.
 _brand=f'''<div class="brand"><img class="logo" src="{LOGO}" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>Lindale 4A Division&nbsp;I playoff tracker</h1>
 <div class="stamp">Odds as of {d}</div></div></div>'''
-gamesec=f'''<section id="games"><h2>This round's games: state semifinals (Dec 10-12)</h2>
+gamesec=f'''<section id="games"><h2>State final (Dec 19)</h2>
 {table(['Matchup','Region','When','Site','Ratings favorite','Favorite wins / result'],[[r['matchup'],r['region'],r['when'],r['site'],r['favorite'],(r['final'] if r.get('final') else f"{r['fav_prob']}%")] for r in games],num=(),stack=True,wrapc=(0,3,4,5),cls=lambda i:'me' if games[i]['lindale_path'] and not _out else '')}
-<p class="lab" style="margin-top:8px">Lindale's game is in bold. Lindale beat Springtown 49-13 on Fri Dec 11 at Children's Health Stadium, Prosper (Dave Campbell's Texas Football, Fort Worth Star-Telegram). No. 1 Stephenville beat San Antonio Davenport 52-31 on Sat Dec 12 at The Pfield, Pflugerville (MaxPreps; confirmed by a fan report) and plays Lindale for the state title. Earlier scores are in the results table below.</p></section>'''
+<p class="lab" style="margin-top:8px">Lindale's game is in bold. Stephenville beat Lindale 38-0 on Sat Dec 19 at AT&amp;T Stadium, Arlington, in front of 39,217, a record for a 4A state final (Dave Campbell's Texas Football, Tyler Morning Telegraph, KLTV, Yahoo Sports). It was 0-0 after the 1st quarter and 17-0 at halftime; Lindale didn’t reach the red zone and was 0 for 4 on 4th down. Stephenville outgained Lindale 437-184. For Lindale, David Lindig was 11 of 20 for 93 yds, Hank Thurman ran 21 times for 67 yds and caught 2 for 18, Brodee Copeland caught 4 for 32, Colton Dunn had 9 tackles and Lincoln Laing 8 (texashsfootball.com, Dave Campbell's Texas Football). Stephenville QB Trot Jordan, the offensive MVP, threw for 251 yds and 2 TD and ran for 77 and a TD. Earlier scores are in the results table below.</p></section>'''
 if _out: gamesec=re.sub(r'[^.<>]*\bin bold\.\s*','',gamesec)  # drop the sentence about bold Lindale-side rows
 chartsec=f'''<div class="two" id="charts">
 <section><h2>Title odds, top eight teams</h2>{barsvg}<h3>Biggest upsets <span class="lab">(favorite by 7 or more)</span></h3><ul>{''.join(f"<li>{e(r['winner'])} {e(r['score'])} over {e(r['loser'])}, which was favored by {r['pred_margin']:g}</li>" for r in ups)}</ul></section>
@@ -452,7 +454,7 @@ chartsec=f'''<div class="two" id="charts">
 <div class="key lab"><span><i class="lin"></i>Lindale</span><span><i class="stv"></i>Stephenville</span><span><i style="background:var(--bar)"></i>Favorite won</span><span><i style="background:var(--upset)"></i>Upset</span></div><div class="scatter">{scsvg}</div><p class="lab only-small">The chart shows on wider screens. The upsets list is on this page too.</p></section>
 </div>'''
 lseason=f'''<h3>Lindale's season</h3>
-<p>Lindale is <b>{w}-{n-w}</b>, scoring <b>{sum(r['points_for'] for r in season)/n:.1f}</b> points a game and allowing <b>{sum(r['points_against'] for r in season)/n:.1f}</b>.</p>
+<p>Lindale {'finished' if over else 'is'} <b>{w}-{n-w}</b>, scoring <b>{sum(r['points_for'] for r in season)/n:.1f}</b> points a game and allowing <b>{sum(r['points_against'] for r in season)/n:.1f}</b>.</p>
 {table(['Date','Opponent','Game type','Result','Margin'],[[r['date'],r['opponent'],r['type'],r['result'],f"{r['margin']:+d}"] for r in season],num=(4,),stack=True)}
 '''
 allres=f'''<h3>Playoff results, all teams</h3>
@@ -474,6 +476,66 @@ def _bracket(ts):  # one column per round still to play; a box per game, teams i
             out+='<div class="bbox">'+''.join(f'<div class="brow"><span>{e(r["team"])}</span><span>{pct(r[f])}</span></div>' for r in sorted([r for r in ts if r['slot']//size==k],key=lambda r:r['slot']))+'</div>'
         out+='</div></div>'
     return out
+# Season wrap-up (Ralph, Dec 20: "Make it a season wrap up page"): once Lindale has lost the state final, the page
+# turns into a mostly static record of the season. Hand-researched; later runs edit the text here, and fill in season
+# totals marked "pending" once they're published. No injury notes about players (Ralph's rule).
+_lost=[r for r in results if r['loser']=='Lindale']  # _fin is reused for the next-game check above, so look the loss up again
+_wrap=bool(over and not champ and _lost and _lost[-1]['round']=='State final')
+WRAPFINAL=r'''<section class="art" id="final"><span class="lab">State final · Sat Dec 19, 2026 · AT&amp;T Stadium, Arlington</span><h2>Stephenville 38, Lindale 0</h2>
+<p class="dek">Lindale's best season ended one win short of the program's first state title.</p>
+<p>Stephenville (16-0) won its second straight Class 4A Division&nbsp;I title and its eighth in eight trips to a state final, and it hasn't given up a point in a title game in two years (it beat Kilgore 10-0 last December). The crowd of 39,217 was a record for a 4A state final.</p>
+<p>Lindale moved the ball in the first half and came away with nothing. Its 11-play opening drive took more than six minutes and ended on a 4th-down incompletion at the Stephenville 29, and two more drives ended on downs at the 30 and the 26. Stephenville led 17-0 at halftime on Trot Jordan's 1-yd run, his 24-yd TD pass to Caden Monk and Ethan Sanchez's 31-yd field goal with 3 seconds left. Jordan hit Adan Jergins for an 18-yd TD on the first drive of the 2nd half, and Zyler McClendon ran for 4th-quarter TDs of 4 and 3 yds. Lindale, which came in scoring 55.4 points a game in the playoffs, never reached the red zone, was 0 for 4 on 4th down and had 51 yds in the 2nd half.</p>
+<div class="two">
+<div><h3>Score by quarter</h3><div class="wrap"><table><thead><tr><th>Team</th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">Final</th></tr></thead><tbody>
+<tr><td>Stephenville (16-0)</td><td class="n">0</td><td class="n">17</td><td class="n">7</td><td class="n">14</td><td class="n"><b>38</b></td></tr>
+<tr class="me"><td>Lindale (15-1)</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr></tbody></table></div></div>
+<div><h3>Team stats</h3><div class="wrap"><table><thead><tr><th>Stat</th><th class="n">Stephenville</th><th class="n">Lindale</th></tr></thead><tbody>
+<tr><td>Total yards</td><td class="n">437</td><td class="n">184</td></tr>
+<tr><td>Rushing</td><td class="n">36-186</td><td class="n">30-83</td></tr>
+<tr><td>Passing</td><td class="n">14-20, 251</td><td class="n">12-21, 101</td></tr>
+<tr><td>First downs</td><td class="n">21</td><td class="n">12</td></tr>
+<tr><td>3rd downs</td><td class="n">8 of 10</td><td class="n">4 of 11</td></tr>
+<tr><td>4th downs</td><td class="n">0 of 1</td><td class="n">0 of 4</td></tr>
+<tr><td>Time of possession</td><td class="n">25:25</td><td class="n">22:35</td></tr></tbody></table></div></div>
+</div>
+<h3>Lindale in the final</h3>
+<ul>
+<li><b>Passing:</b> David Lindig 11 of 20, 93 yds; Carson McKnight 1 of 1, 8 yds. No interceptions.</li>
+<li><b>Rushing:</b> Hank Thurman 21 for 67, Andre Foster 5 for 12, Lindig 3 for 5, Carter Hill 1 for -1.</li>
+<li><b>Receiving:</b> Brodee Copeland 4 for 32, Hill 2 for 23, Thurman 2 for 18, Jabraeon Ray 2 for 15, Reed Carnathan 2 for 13.</li>
+<li><b>Defense:</b> Colton Dunn 9 tackles; Lincoln Laing 8; Kalani Quitugua 6 and a TFL; Isaac King 6 solo and a pass breakup; Ike Fisher 5 and a sack.</li>
+<li><b>Returns:</b> Isaac King had 187 kickoff return yds.</li>
+<li><b>MVPs:</b> Stephenville QB Trot Jordan (offense: 14 of 20, 251 yds, 2 TD; 11 carries, 77 yds, 1 TD) and DE Jackson Richmond (defense: 7 tackles, 1 TFL).</li>
+</ul>
+<p class="lab" style="margin-top:8px">Sources: Big Country Preps box score, Dave Campbell's Texas Football game page, Tyler Morning Telegraph, KLTV, Texas HS Football and High School Football America, all Dec 19.</p>
+</section>'''
+WRAPRECORDS=r'''<section id="records"><h2>Records and firsts</h2><ul>
+<li><b>15 wins:</b> a school record (Tyler Morning Telegraph).</li>
+<li><b>740 points:</b> a program record, about 46 a game over 16 games; the old mark was 660, in 2020 (Tyler Morning Telegraph).</li>
+<li><b>10-0 regular season:</b> the first in school history.</li>
+<li><b>State final:</b> Lindale's second, and its first since 2020, when Argyle won 49-21.</li>
+<li><b>Hank Thurman:</b> the school's single-game rushing record, 325 yds vs Whitehouse, and 34 rushing TDs this season.</li>
+<li><b>David Lindig:</b> 31 wins as Lindale's starting QB, the most in school history (Tyler Morning Telegraph).</li>
+<li><b>Team rushing:</b> about 4,300 yds, from Texas HS Football's 4,217 through 15 games plus 83 in the final.</li>
+</ul></section>'''
+# Lindale's key players: 16-game lines = Tyler Morning Telegraph totals through 15 games (Dec 16-17) plus the state
+# final box score (Big Country Preps, Dave Campbell's). "Pending" marks totals not published yet; fill them in later.
+WRAPPLAYERS=[
+ ('QB David Lindig (Sr)','140 of 227, 2,186 passing yds, 28 TD, 6 INT; 81 carries, 459 yds, 10 TD. 31 wins as the starter, a school record.'),
+ ('RB Hank Thurman (Sr)','310 carries, 1,955 yds, 34 TD; 18 catches, 328 yds, 5 TD.'),
+ ('RB/CB Andre Foster (Sr)','101 carries, 865 yds, 13 TD. On defense, 25 tackles, 3 INT, 1 FF, 1 FR through 15 games; the final is pending.'),
+ ('TE Reed Carnathan (Sr)','45 catches, 852 yds, 15 TD. On defense, 64 tackles, 7 sacks, 12 TFL through 15 games; the final is pending.'),
+ ('LB Lincoln Laing (Sr)','About 191 tackles: 161.5 through 14 games, 22 vs Springtown and 8 in the final. Sacks and official totals pending.'),
+ ('WR/DB Carter Hill (So)','25 catches, 348 yds, 4 TD; 20 carries, 205 yds, 1 TD.'),
+]
+WRAPPICKS=r'''<section id="picks"><h2>How the picks did</h2><ul>
+<li><b>My pick:</b> Lindale 31, Stephenville 21.</li>
+<li><b>MaxPreps ratings:</b> Stephenville by about 10, which gave Lindale a 28% chance on this page.</li>
+<li><b>TXHSFB:</b> Stephenville by 4 in its model; all four staff picks took Stephenville.</li>
+<li><b>Lone Star Football Ratings:</b> Stephenville by 7.</li>
+<li><b>Padilla Poll:</b> Stephenville by 10.</li>
+<li><b>Other published picks:</b> two took Lindale (Andy Mathis of the Times Record News and Richard Tijerina of the Austin American-Statesman); the rest took Stephenville.</li>
+</ul><p class="lab" style="margin-top:8px">Stephenville won by 38, well past every published margin.</p></section>'''
 if not over: _endbody=''
 elif champ: _endbody=f'''<header>
 {_brand}
@@ -486,6 +548,40 @@ elif champ: _endbody=f'''<header>
 {gamesec}
 {chartsec}
 <section id="results"><h2>Previous results</h2>{lseason}{allres}</section>
+'''
+elif _wrap:
+    _wn=len(season); _rs=[r for r in season if not r['type'].startswith('Playoff')]; _po=[r for r in season if r['type'].startswith('Playoff')]
+    _wl=lambda rs: f"{sum(1 for r in rs if r['margin']>0)}-{sum(1 for r in rs if r['margin']<0)}"
+    _pl=''.join(f'<div class="pl"><b>{e(nm)}</b><span>{e(ln)}</span></div>' for nm,ln in WRAPPLAYERS)
+    _wcharts=chartsec[chartsec.index('<section><h2>Ratings vs. results'):].replace('Ratings vs. results so far','Ratings vs. results').replace(' so far.','.')
+    _wups=''.join(f"<li>{e(r['winner'])} {e(r['score'])} over {e(r['loser'])}, which was favored by {r['pred_margin']:g}</li>" for r in ups)
+    _endbody=f'''<header>
+{_brand.replace('Odds as of '+d,'Season final · '+d)}
+<nav aria-label="Page sections"><a href="#final">State final</a><a href="#season">Season</a><a href="#records">Records</a><a href="#players">Players</a><a href="#picks">Picks</a><a href="#results">Results</a><a href="#charts">Charts</a></nav>
+<p class="lab">Lindale finished <b>{w}-{n-w}</b>, the best record in school history, and lost the Class 4A Division&nbsp;I state final to Stephenville 38-0 on Dec 19. This page is now a wrap-up of the 2026 season.</p>
+</header>
+{WRAPFINAL}
+<section id="season"><h2>The season</h2>
+<p>Lindale went <b>{_wl(_rs)}</b> in the regular season and <b>{_wl(_po)}</b> in the playoffs, scoring <b>{sum(r['points_for'] for r in season)/_wn:.1f}</b> points a game and allowing <b>{sum(r['points_against'] for r in season)/_wn:.1f}</b>. In the playoffs it scored {sum(r['points_for'] for r in _po)} points and allowed {sum(r['points_against'] for r in _po)}.</p>
+{table(['Date','Opponent','Game type','Result','Margin'],[[r['date'],r['opponent'],r['type'],r['result'],f"{r['margin']:+d}"] for r in season],num=(4,),stack=True)}
+</section>
+{WRAPRECORDS}
+<section id="players"><h2>Key players' seasons</h2><div class="plg">{_pl}</div>
+<p class="lab" style="margin-top:8px">16-game lines add the state final box score (Big Country Preps, Dave Campbell's Texas Football) to the Tyler Morning Telegraph's season totals through 15 games (Dec 16 and 17). Official season totals aren't published yet; lines marked pending will be filled in when they are.</p></section>
+{WRAPPICKS}
+<section id="results"><h2>Playoff results, all teams</h2>{allres.replace('<h3>Playoff results, all teams</h3>','')}</section>
+<div class="two" id="charts">
+<section><h2>Biggest playoff upsets <span class="lab">(favorite by 7 or more)</span></h2><ul>{_wups}</ul></section>
+{_wcharts}
+'''
+elif len(odds)==1: _endbody=f'''<header>
+{_brand}
+<nav aria-label="Page sections"><a href="#games">State final</a><a href="#results">Results</a><a href="#charts">Charts</a></nav>
+<p class="lab">{endnote}</p>
+</header>
+{gamesec}
+<section id="results"><h2>Previous results</h2>{lseason}{allres}</section>
+{chartsec}
 '''
 else: _endbody=f'''<header>
 {_brand}
