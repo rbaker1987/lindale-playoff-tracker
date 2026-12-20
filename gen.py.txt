@@ -11,15 +11,15 @@ R={'Andress':63.33,'Decatur':67.75,'Randall':60.28,'Lake Dallas':60.27,'Springto
 'LCM':51.89,'El Campo':60.34,'Stafford':60.35,'China Spring':49.77,'Bay City':67.68,'Hargrave':41.44,'Stephenville':81.69,'Vidor':51.64,
 'Canyon Lake':51.52,'Calhoun':51.16,'Davenport':60.99,'Miller':49.19,'Calallen':60.98,'Floresville':47.99,'Tuloso-Midway':34.98,'La Vernia':55.77}
 REC={'Andress':'11-1','Decatur':'12-2','Randall':'11-1','Lake Dallas':'8-4','Springtown':'9-6','West Plains':'7-5','Aubrey':'8-4','Canyon':'9-3',
-'Kennedale':'10-2','Pine Tree':'10-4','Lincoln':'9-3','Paris':'7-5','Henderson':'7-5','Kimball':'9-3','Lindale':'15-0','Wilmer-Hutchins':'9-3',
-'LCM':'9-3','El Campo':'10-2','Stafford':'11-2','China Spring':'4-8','Bay City':'11-1','Hargrave':'6-6','Stephenville':'15-0','Vidor':'8-4',
+'Kennedale':'10-2','Pine Tree':'10-4','Lincoln':'9-3','Paris':'7-5','Henderson':'7-5','Kimball':'9-3','Lindale':'15-1','Wilmer-Hutchins':'9-3',
+'LCM':'9-3','El Campo':'10-2','Stafford':'11-2','China Spring':'4-8','Bay City':'11-1','Hargrave':'6-6','Stephenville':'16-0','Vidor':'8-4',
 'Canyon Lake':'9-2','Calhoun':'7-5','Davenport':'11-4','Miller':'8-4','Calallen':'12-2','Floresville':'9-3','Tuloso-Midway':'4-8','La Vernia':'9-3'}
 teams=list(R); region=lambda t:['I','II','III','IV'][teams.index(t)//8]
 P=lambda a,b: 0.5*(1+math.erf((R[a]-R[b])/(SD*2**0.5)))
 g=lambda a,b: a if random.gauss(R[a]-R[b],SD)>0 else b
 cnt=collections.defaultdict(collections.Counter); opp=collections.defaultdict(collections.Counter)
 rounds=['area','regional','region','semi','title']
-PLAYED={'area','regional','region','semi'}  # add 'regional' etc. once Lindale has played that round
+PLAYED={'area','regional','region','semi','title'}  # add 'regional' etc. once Lindale has played that round
 # Games already played, any round: winner -> loser. The simulation treats these as decided (add each new result here).
 DEC={'Randall':'Lake Dallas','Springtown':'West Plains','Canyon':'Aubrey','Pine Tree':'Kennedale','Paris':'Lincoln','Henderson':'Kimball','Lindale':'Wilmer-Hutchins',
 'Stafford':'China Spring','Stephenville':'Vidor','Davenport':'Miller','Calallen':'Floresville','La Vernia':'Tuloso-Midway','El Campo':'LCM','Canyon Lake':'Calhoun','Decatur':'Andress','Bay City':'Hargrave'}
@@ -32,7 +32,9 @@ DEC2=[('Decatur','Randall'),('Springtown','Canyon'),('Pine Tree','Paris'),('Lind
 # State semifinal, Fri Dec 11: Lindale 49, Springtown 13 (Dave Campbell's Texas Football game page; also reported by the user).
 ('Lindale','Springtown'),
 # State semifinal, Sat Dec 12: Stephenville 52, Davenport 31 (MaxPreps game page; the user confirmed the same final from other sources).
-('Stephenville','Davenport')]
+('Stephenville','Davenport'),
+# State final, Sat Dec 19, AT&T Stadium: Stephenville 38, Lindale 0 (Dave Campbell's Texas Football, Tyler Morning Telegraph, KLTV, UIL via High School Football America).
+('Stephenville','Lindale')]
 DECS=set(DEC.items())|set(DEC2); LOST=set(DEC.values())|{l for _,l in DEC2}
 for _ in range(N):
     w=teams[:]
@@ -93,10 +95,10 @@ for i,name in enumerate(rounds):
 # State semifinals, Dec 10-12. Site text says set (a named source states it) or TBD (not announced yet).
 # Lindale-Springtown: Lindale ISD Athletics (Facebook, Dec 5), Tyler Morning Telegraph (Dec 5), KLTV, CBS19, Star-Telegram pairings via Yahoo; MaxPreps lists G61 on 12/11 at 7 p.m.
 # Stephenville-Davenport: Sat Dec 12, 3 p.m., The Pfield, Pflugerville (Fort Worth Star-Telegram pairings Dec 5, High School Football America and Press Pass Sports Dec 6, txhsfb.net Week 16 schedule).
-G=[('I/II','Springtown','Lindale','Fri Dec 11, 7 p.m.',"Children's Health Stadium, Prosper (set)"),
-('III/IV','Stephenville','Davenport','Sat Dec 12, 3 p.m.','The Pfield, Pflugerville (set)')]
+# State final, Sat Dec 19, 3 p.m., AT&T Stadium, Arlington (UIL; Lindale ISD Athletics).
+G=[('Final','Stephenville','Lindale','Sat Dec 19, 3 p.m.','AT&T Stadium, Arlington (set)')]
 THU=[]
-FRI={('Springtown','Lindale'):'Lindale 49-13',('Stephenville','Davenport'):'Stephenville 52-31'}  # finals: Dave Campbell's Texas Football game page; MaxPreps game page (confirmed by the user)
+FRI={('Stephenville','Lindale'):'Stephenville 38-0'}  # final: Dave Campbell's Texas Football, Tyler Morning Telegraph, KLTV
 games=[]
 for rg,w,l,sc in THU:
     f,d=(w,l) if R[w]>=R[l] else (l,w)
@@ -131,7 +133,9 @@ FIN=[('Bi-district','I','Andress',34,'Dumas',10,'Andress',12.3),('Bi-district','
 # State semifinal, Fri Dec 11 (Dave Campbell's Texas Football game page + High School On SI live blog). Gap from the 12/10 ratings.
 ('State semifinal','I/II','Lindale',49,'Springtown',13,'Lindale',1.5),
 # State semifinal, Sat Dec 12 (MaxPreps game page; the user confirmed the final from other sources). Gap from the 12/10 ratings.
-('State semifinal','III/IV','Stephenville',52,'Davenport',31,'Stephenville',20.9)]
+('State semifinal','III/IV','Stephenville',52,'Davenport',31,'Stephenville',20.9),
+# State final, Sat Dec 19 (Dave Campbell's Texas Football, Tyler Morning Telegraph, KLTV, High School Football America). Gap from the 12/13 ratings.
+('State final','Final','Stephenville',38,'Lindale',0,'Stephenville',9.9)]
 results=[]
 for rd,rg,w,ws,l,ls,f,p in FIN:
     d=l if f==w else w; am=(ws-ls) if f==w else (ls-ws)
@@ -140,7 +144,7 @@ for rd,rg,w,ws,l,ls,f,p in FIN:
 # Lindale's season, game by game (MaxPreps schedule page)
 SEASON=[('Aug 28','at Hallsville','Non-district',37,3),('Sep 4','vs. Whitehouse','Non-district',46,42),('Sep 11','at Van','Non-district',49,46),('Sep 18','vs. Chapel Hill','District',66,34),
 ('Sep 25','at Henderson','District',29,21),('Oct 2','vs. Bullard','District',55,28),('Oct 16','at Pine Tree','District',45,21),('Oct 23','vs. Kilgore','District',49,42),
-('Oct 30','at Palestine','District',56,28),('Nov 5','vs. Jacksonville','District',31,21),('Nov 13','vs. Kaufman','Playoff: bi-district',52,22),('Nov 20','vs. Wilmer-Hutchins','Playoff: area',71,14),('Nov 27','vs. Henderson','Playoff: regional',70,28),('Dec 4','vs. Pine Tree','Playoff: region final',35,7),('Dec 11','vs. Springtown','Playoff: state semifinal',49,13)]
+('Oct 30','at Palestine','District',56,28),('Nov 5','vs. Jacksonville','District',31,21),('Nov 13','vs. Kaufman','Playoff: bi-district',52,22),('Nov 20','vs. Wilmer-Hutchins','Playoff: area',71,14),('Nov 27','vs. Henderson','Playoff: regional',70,28),('Dec 4','vs. Pine Tree','Playoff: region final',35,7),('Dec 11','vs. Springtown','Playoff: state semifinal',49,13),('Dec 19','vs. Stephenville','Playoff: state final',0,38)]
 season=[{'game':i+1,'date':d,'opponent':o,'type':ty,'result':('W' if pf>pa else 'L')+f' {pf}-{pa}','points_for':pf,'points_against':pa,'margin':pf-pa} for i,(d,o,ty,pf,pa) in enumerate(SEASON)]
 # Odds history: one snapshot per refresh. Append a new snapshot each time the odds are rerun; keep the old ones.
 SNAP=('2026-12-11','After Lindale beat Springtown in the state semifinal, MaxPreps ratings of 12/3')
@@ -153,6 +157,9 @@ history=HIST+[r for r in [{"key": "2026-12-11-Stephenville", "as_of": "2026-12-1
 # Dec 13 Sunday refresh: new MaxPreps ratings (12/13). The Dec 12 final rows are frozen below; this snapshot follows them.
 SNAP=('2026-12-13','New MaxPreps ratings (12/13), before the state final')
 history=[r for r in history if not r['key'].startswith('2026-12-12-final-')]+[{"key": "2026-12-12-final-Stephenville", "as_of": "2026-12-12", "label": "After Stephenville beat Davenport in the state semifinal, MaxPreps ratings of 12/10", "team": "Stephenville", "p_area": 100, "p_regional": 100, "p_region": 100, "p_final": 100, "p_title": 75}, {"key": "2026-12-12-final-Lindale", "as_of": "2026-12-12", "label": "After Stephenville beat Davenport in the state semifinal, MaxPreps ratings of 12/10", "team": "Lindale", "p_area": 100, "p_regional": 100, "p_region": 100, "p_final": 100, "p_title": 25}]+[{'key':f'{SNAP[0]}-final-{r["team"]}','as_of':SNAP[0],'label':SNAP[1],'team':r['team'],'p_area':r['p_area'],'p_regional':r['p_regional'],'p_region':r['p_region'],'p_final':r['p_final'],'p_title':r['p_title']} for r in odds]
+# Dec 19 game-night refresh: Stephenville beat Lindale 38-0 in the state final. The Dec 13 final rows are frozen below; this snapshot follows them.
+SNAP=('2026-12-19','Final: Stephenville beat Lindale 38-0 in the state final')
+history=[r for r in history if not r['key'].startswith('2026-12-13-final-')]+[{"key": "2026-12-13-final-Stephenville", "as_of": "2026-12-13", "label": "New MaxPreps ratings (12/13), before the state final", "team": "Stephenville", "p_area": 100, "p_regional": 100, "p_region": 100, "p_final": 100, "p_title": 72}, {"key": "2026-12-13-final-Lindale", "as_of": "2026-12-13", "label": "New MaxPreps ratings (12/13), before the state final", "team": "Lindale", "p_area": 100, "p_regional": 100, "p_region": 100, "p_final": 100, "p_title": 28}]+[{'key':f'{SNAP[0]}-final-{r["team"]}','as_of':SNAP[0],'label':SNAP[1],'team':r['team'],'p_area':r['p_area'],'p_regional':r['p_regional'],'p_region':r['p_region'],'p_final':r['p_final'],'p_title':r['p_title']} for r in odds]
 code=open(__file__).read()
 def meta(extra): return [{'label':'gen.py','value':code,'type':'code','lang':'python'},{'label':'Ratings','value':'MaxPreps Division 4A-1 rankings, updated 12/13/2026'}]+extra
 out={'odds':(odds,[{'label':'Method','value':f'{N:,} simulated brackets; game swing SD {SD} points'}]),

@@ -147,3 +147,25 @@ def test_page_builds_before_the_last_score_is_entered(tmp_path):
     assert "<p class=\"lab\">Lindale's season is over. Example Central is the title favorite at 41%." in page
     assert "finished" not in page
 
+
+
+def test_page_becomes_a_season_wrap_up_when_lindale_loses_the_state_final(tmp_path):
+    # Ralph, Dec 20: once Lindale loses the state final the page is a season wrap-up
+    odds = [r for r in load("odds") if r["team"] == "Example Central"]
+    results = [r for r in load("results") if r["loser"] != "Lindale"]
+    results += [result("Region final", "II", "Lindale", 35, "Sample Tech", 28),
+                result("State semifinal", "II", "Lindale", 31, "Test Valley", 20),
+                result("State final", "II", "Example Central", 42, "Lindale", 35)]
+    season = load("season") + [{"game": 6, "date": "Dec 19", "opponent": "vs. Example Central", "type": "Playoff: state final",
+                                "result": "L 35-42", "points_for": 35, "points_against": 42, "margin": -7}]
+    page = build(tmp_path, odds=odds, results=results, season=season)
+    assert_page_is_sound(page)
+    assert section_order(page) == ["story", "games", "stats"]
+    assert "State Finalist" in page and "Game log" in page and "Final season stats" in page
+    assert "Season final · " in page and "Odds as of" not in page
+    for gone in ("title favorite", 'id="path"', "Every team still alive", 'id="weather"', 'id="watch"',
+                 "Lindale's next game", "Title odds, top eight teams", 'id="picks"', 'id="charts"',
+                 "Ratings vs. results", "Ratings call", "favored by", "chance", "Playoff results, all teams",
+                 "Example Central 41-10"):
+        assert gone not in page, gone
+    assert "injur" not in visible_text(page).lower()
