@@ -579,7 +579,7 @@ def _wgame(g,last=False):
         +f'<tr><td>{e(opp)}</td>'+''.join(f'<td class="n">{x}</td>' for x in oq)+f'<td class="n">{ot}</td></tr></tbody></table></div>')
     body=(WRAPFINALBOX if last else '<ul>'+''.join(f'<li>{e(x)}</li>' for x in g['lines'])+'</ul>')
     note=f'<p class="lab">Source: {e(g["src"])}.'+(f' Partial: {e(g["part"])}' if g.get('part') else ' Full box score.')+'</p>'
-    return (f'<details class="tb gl"{" open" if last else ""}><summary class="th"><b>{e(g["d"])} · {e(g["opp"])}</b> <span class="lab">{e(g["ty"])}</span> <b class="{"wl" if lt>ot else "ll"}">{res}</b></summary>'
+    return (f'<details class="tb gl"><summary class="th"><b>{e(g["d"])} · {e(g["opp"])}</b> <span class="lab">{e(g["ty"])}</span> <b class="{"wl" if lt>ot else "ll"}">{res}</b></summary>'
             +qt+body+note+'</details>')
 WRAPFINALGAME=dict(d='Dec 19',opp='vs. Stephenville',ty='Playoff: state final, AT&T Stadium',q=((0,0,0,0),(0,17,7,14)),lines=[],
   src="Dave Campbell's Texas Football and Big Country Preps box scores; Tyler Morning Telegraph; Texas HS Football",part='')
@@ -587,20 +587,56 @@ WRAPFINALGAME=dict(d='Dec 19',opp='vs. Stephenville',ty='Playoff: state final, A
 # 16-game totals = Tyler Morning Telegraph season totals through 15 games (Dec 16 and 17 previews) plus the state final
 # box score (Dave Campbell's Texas Football, Big Country Preps). '-' = no number published (not zero). Partial rows say so.
 # Fill in kicking, punting, returns and other pending numbers when official season stats come out.
-WRAPPASS=[['David Lindig','140-227','2,186','28','6',''],['Carson McKnight','1-1','8','0','0','State final only']]
+WRAPPASS=[['David Lindig','140-227','2,186','28','6','Season total'],['Carson McKnight','1-1','8','0','0','State final only; season total not published'],
+ ['Adrian Shipman','-','50','1','-','One 50-yd TD pass vs Wilmer-Hutchins (game recap); season total not published']]
 WRAPRUSH=[['Hank Thurman','310','1,955','34',''],['Andre Foster','101','865','13',''],['David Lindig','81','459','10',''],
- ['Brayden Davis','47','334','4','Through 15 games; no carries in the final'],['Carter Hill','20','205','1','']]
+ ['Brayden Davis','47','334','4','Season total (through 15 games; no carries in the final)'],['Carter Hill','20','205','1',''],
+ ['JB Ray','-','-','2','TD runs vs Van and Wilmer-Hutchins (game recaps); season carries and yds not published'],
+ ['Cooper Wright','-','-','2','TD runs vs Chapel Hill and Bullard (game recaps); season total not published'],
+ ['Adrian Shipman','-','-','1','11-yd TD run vs Wilmer-Hutchins (game recap); season total not published'],
+ ['Carson McKnight','-','-','1','4-yd TD run vs Chapel Hill (game recap); season total not published'],
+ ['Tanner Transier','-','-','1','1-yd TD run vs Bullard (game recap)']]
 WRAPREC=[['Reed Carnathan','45','852','15',''],['Carter Hill','25','348','4',''],['Hank Thurman','18','328','5',''],
  ['Brodee Copeland','23','286','2',''],['Kalani Quitugua','15','150','1','Through 15 games; no catches in the final'],
- ['JB Ray','2','15','0','State final only; season total not published']]
+ ['JB Ray','7','122','2','Van (5 for 107, 2 TD) and the state final (2 for 15) only; season total not published'],
+ ['Bentley Johnson','2','78','1','Pine Tree, Oct 16 (28 yds) and Wilmer-Hutchins (50-yd TD) only; season total not published']]
 WRAPDEF=[['Lincoln Laing','191.5','11','10.5','-','2 FR'],['Colton Dunn','79','3','-','-','2 FF'],
  ['Judson Beeler','69.5','14','3.5','1','3 FF; through 14 games (Dec 10)'],['Reed Carnathan','64','12','7','1','3 FF, 1 FR'],
  ['JB Ray','56','-','-','1','12 pass breakups (Texas HS Football through 15 games, plus 1 in the final)'],
- ['Eric Williams','56','10','5','-','1 FF'],['James Edwards','47.5','4','1.5','-',''],['Ike Fisher','42','5','2','-','2 FR'],
- ['Isaac King','40','2','-','1','187 kickoff return yds in the final'],['Wesley Butler','37','3','-','-',''],
+ ['Eric Williams','56','10','5','-','1 FF; recovered a muffed punt vs Springtown (game recap)'],['James Edwards','47.5','4','1.5','-','Fumble recovery for a TD vs Chapel Hill (game recap; not in the season line)'],['Ike Fisher','42','5','2','-','2 FR'],
+ ['Isaac King','40','2','-','1','187 kickoff return yds in the final'],['Wesley Butler','37','3','-','-','Forced a fumble on a kickoff vs Kilgore (game recap; not in the season line)'],
  ['Jonah Rhodes','36','5','-','-',''],['Luke Dawe','35.5','3','-','-','1 FF'],['Kalani Quitugua','35','3','-','3','1 FF, 1 FR'],
  ['Andre Foster','27','2','-','3','1 FF, 1 FR'],['Maddox Hobbs','25','4','1','-',''],['Camden Beason','7','1','1','-',''],
- ['Brodee Copeland','6','-','-','-',''],['Carter Hill','2','-','-','-','State final only'],['Madden Mejia','1','-','-','-','State final only']]
+ ['Brodee Copeland','6','-','-','-',''],['Carter Hill','2','-','-','-','State final only; season total not published'],
+ ['Madden Mejia','1','-','-','-','State final only; season total not published'],
+ ['Justin Basham','-','-','-','-','Fumble recovery vs Kaufman (game recap); season stats not published'],
+ ['Bentley Johnson','-','-','-','-','Recovered the opening kickoff vs Henderson, Nov 27 (game recap)']]
+WRAPKICK=[['Mason Malone','4 FG made: 35 yds vs Chapel Hill, 33 at Pine Tree (Oct 16), 27 vs Jacksonville, 30 vs Kaufman'],
+ ['Gavin Brown','31-yd FG vs Wilmer-Hutchins'],['Hank Thurman','78-yd punt return TD vs Whitehouse'],
+ ['JB Ray','59-yd punt return at Pine Tree (Oct 16)'],['Isaac King','42-yd kickoff return vs Pine Tree (Dec 4); 187 kickoff return yds in the state final']]
+COACHSEC_TOP=r"""<section id="coach"><h2>Chris Cochran's Lindale</h2>
+<p>Chris Cochran became Lindale's head coach in 2017, after two years as defensive coordinator under Mike Meador. He took over a program that hadn't had a winning season since 2011 and had gone 2-8 in 2016 (Tyler Morning Telegraph, May 2017). His brother Matt Cochran has been offensive coordinator since 2018.</p>
+<div class="cards">
+<div class="card"><span class="big">84-42</span><span>Cochran's record in 10 seasons, 2017-2026</span></div>
+<div class="card"><span class="big">9</span><span>Straight playoff trips, 2018-2026</span></div>
+<div class="card"><span class="big">17-9</span><span>Playoff record under Cochran</span></div>
+<div class="card"><span class="big">2</span><span>State finals, 2020 and 2026; none before him</span></div>
+</div>
+<h3>Lindale before him</h3><ul>
+<li><b>Playoffs:</b> Lindale had never won a second-round playoff game before 2020 (Tyler Morning Telegraph, KLTV). Under Cochran it has won 9 games past the first round, four in 2020, one in 2022 and four in 2026.</li>
+<li><b>State finals:</b> none before 2020, Lindale's first trip to a state final (Tyler Morning Telegraph).</li>
+<li><b>Mike Meador, 2006-2016:</b> 59-59 in 11 seasons, with 10-2 in 2011 his best record (MaxPreps).</li>
+<li><b>Last winning season before Cochran:</b> 2011 (Tyler Morning Telegraph).</li>
+<li><b>District titles:</b> Cochran's teams won district titles in 2020 and 2026 (KRLD, Lindale News). MaxPreps shows Meador's 2010 and 2011 teams 5-0 in district; those titles aren't confirmed in an official source yet.</li>
+</ul>
+<h3>Cochran's seasons</h3>"""
+# Head coach Chris Cochran vs. Lindale before him (Ralph, Dec 20). Season records: MaxPreps history page, except 2020 (13-3 from
+# UIL's schedule, KRLD's 2020 championship guide and the final). Playoff rounds: news reports and the season records.
+COACHROWS=[['2017','4-6','No playoffs (first season; took over a 2-8 team)'],['2018','7-5','Won bi-district 52-38, lost in the area round'],
+ ['2019','7-4','Lost in bi-district'],['2020','13-3','District champion; the program’s first wins past the first round, through the state semifinal; state final (lost 49-21 to Argyle)'],
+ ['2021','7-5','Won bi-district, lost in the area round'],['2022','8-5','Reached the regional round'],['2023','7-5','Won bi-district, lost in the area round'],
+ ['2024','6-6','Won bi-district 49-21, lost in the area round 56-45'],['2025','10-2','Won bi-district, lost in the area round'],
+ ['2026','15-1','District champion; first 10-0 regular season; state final (lost 38-0 to Stephenville)']]
 if not over: _endbody=''
 elif champ: _endbody=f'''<header>
 {_brand}
@@ -619,18 +655,22 @@ elif _wrap:
     _wl=lambda rs: f"{sum(1 for r in rs if r['margin']>0)}-{sum(1 for r in rs if r['margin']<0)}"
     _glog=''.join(_wgame(g) for g in WRAPGAMES)+_wgame(WRAPFINALGAME,last=True)
     _wstats=f'''<section id="stats"><h2>Final season stats</h2>
-<p>Season totals for every Lindale player with published numbers: the Tyler Morning Telegraph's totals through 15 games plus the state final box score (Dave Campbell's Texas Football, Big Country Preps). Team totals: about 6,630 yds of offense, with 4,300 rushing and 2,329 passing (Tyler Morning Telegraph through 15 games, plus the final).</p>
+<p>Season totals for every Lindale player with published numbers: the Tyler Morning Telegraph's totals through 15 games plus the state final box score (Dave Campbell's Texas Football, Big Country Preps). The game log only has what each recap reported, so its lines don't add up to these totals. Rows built only from game recaps say so in the note column. Team totals: about 6,630 yds of offense, with 4,300 rushing and 2,329 passing (Tyler Morning Telegraph through 15 games, plus the final).</p>
 <h3>Passing</h3>{table(['Player','C-A','Yds','TD','INT','Note'],WRAPPASS,num=(2,3,4),stack=True,wrapc=(5,))}
 <h3>Rushing</h3>{table(['Player','Car','Yds','TD','Note'],WRAPRUSH,num=(1,2,3),stack=True,wrapc=(4,))}
 <h3>Receiving</h3>{table(['Player','Rec','Yds','TD','Note'],WRAPREC,num=(1,2,3),stack=True,wrapc=(4,))}
 <h3>Defense</h3>{table(['Player','Tackles','TFL','Sacks','INT','Other'],WRAPDEF,num=(1,2,3,4),stack=True,wrapc=(5,))}
-<p class="lab" style="margin-top:8px">A dash means no number has been published, not zero. FF is forced fumbles, FR fumble recoveries, TFL tackles for loss. Still pending: kicking (Madden Mejia, Gavin Brown), punting, season return yards, most players' pass breakups, and season receiving for JB Ray and others. MaxPreps has only the Springtown game entered so far. These will be filled in when official season stats come out.</p></section>'''
+<p class="lab" style="margin-top:8px">A dash means no number has been published, not zero. FF is forced fumbles, FR fumble recoveries, TFL tackles for loss.</p>
+<h3>Kicking and returns</h3>{table(['Player','From the game recaps (season totals not published)'],WRAPKICK,stack=True,wrapc=(1,))}
+<p class="lab" style="margin-top:8px">Still pending: season kicking and punting, return yards, most players' pass breakups, season receiving for JB Ray and Bentley Johnson, and official 16-game totals. MaxPreps has player stats for the Springtown game only so far. These will be filled in when official season stats come out.</p></section>'''
     _endbody=f'''<header>
 <div class="banner" role="img" aria-label="Lindale Eagles 2026: {w}-{n-w}, Class 4A Division I state finalist"><span class="bn">{w}-{n-w}</span><span class="bt">State Finalist</span><span class="bs">2026 · Class 4A Division&nbsp;I</span></div>
 {_brand.replace('Odds as of '+d,'Season final · '+d).replace('playoff tracker</h1>','2026 season</h1>')}
-<nav aria-label="Page sections"><a href="#story">Season summary</a><a href="#games">Game log</a><a href="#stats">Season stats</a></nav>
+<nav aria-label="Page sections"><a href="#story">Season summary</a><a href="#coach">Coach Cochran</a><a href="#games">Game log</a><a href="#stats">Season stats</a></nav>
 </header>
 {WRAPSTORY}
+{COACHSEC_TOP}{table(['Season','Record','Playoffs'],COACHROWS,num=(1,),stack=True,wrapc=(2,))}
+<p class="lab" style="margin-top:8px">Season records are from MaxPreps, except 2020, which is 13-3 from UIL's schedule, KRLD's 2020 championship guide and the final (MaxPreps lists 14-3). Playoff rounds come from news reports (Tyler Morning Telegraph, KLTV, KRLD), the season records and, for the 2018 and 2024 scores, the Texas High School Football History site. Lindale's full playoff history before 2017 hasn't been found in an official source yet, so it isn't totaled here.</p></section>
 <section id="games"><h2>Game log</h2>
 <p>Lindale went <b>{_wl(_rs)}</b> in the regular season and <b>{_wl(_po)}</b> in the playoffs, scoring <b>{sum(r['points_for'] for r in season)/_wn:.1f}</b> points a game and allowing <b>{sum(r['points_against'] for r in season)/_wn:.1f}</b>. Open a game for its score by quarter and Lindale's stat lines.</p>
 {_glog}
