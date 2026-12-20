@@ -496,7 +496,7 @@ WRAPGAMES=[
   'Scoring: Lindig 77-yd TD pass to Reed Carnathan; Hank Thurman TD runs of 6 and 7 yds.'],
   src='KLTV recap; quarters from MaxPreps',part='No box score or stat lines published; scoring plays only.'),
  dict(d='Sep 4',opp='vs. Whitehouse',ty='Non-district',q=((0,14,19,13),(7,14,14,7)),lines=[
-  'Rushing: Hank Thurman 325 yds, a school record, and 3 TD, including the go-ahead 14-yd TD with 2:15 left.',
+  'Rushing: Hank Thurman 42 carries, 325 yds, a school record, and 3 TD, including the go-ahead 14-yd TD with 2:15 left.',
   'Passing: David Lindig 117 yds, 3 TD.','Receiving: Reed Carnathan 5 catches, 62 yds, 2 TD; Thurman 2 for 10.',
   'Returns: Thurman 78-yd punt return TD.','Team: 76 plays, 28 first downs (MaxPreps).'],
   src='Longview News-Journal; KLTV (rushing yds); quarters and team totals from MaxPreps',part='No full box score published.'),
