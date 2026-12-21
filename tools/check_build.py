@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the pages (index.html, basketball.html) build cleanly from the generator scripts.
+"""Check that the pages (index.html and each sport's page) build cleanly from the generator scripts.
 
 Usage (from the repo root, Python 3.12 or newer):
     python3 tools/check_build.py            # rebuild in a temp folder and check
@@ -31,7 +31,7 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = (("gen.py.txt", "gen.py"), ("genstatic.py.txt", "genstatic.py"), ("basketball.py.txt", "basketball.py"))
 # pages the scripts write to static/, each checked against the committed copy in the repo root
-PAGES = ("index.html", "basketball.html")
+PAGES = ("index.html", "boys-basketball.html", "girls-basketball.html")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 # end tags HTML lets you leave out; closing a parent closes these too
 OPTIONAL_END = {"p", "li", "td", "th", "tr", "thead", "tbody", "option", "dt", "dd"}

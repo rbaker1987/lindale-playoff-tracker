@@ -10,7 +10,9 @@ import re
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = {"Football": ("index.html", "genstatic.py.txt"), "Basketball": ("basketball.html", "basketball.py.txt")}
+PAGES = {"Football": ("index.html", "genstatic.py.txt"),
+         "Boys basketball": ("boys-basketball.html", "basketball.py.txt"),
+         "Girls basketball": ("girls-basketball.html", "basketball.py.txt")}
 
 
 def read(name):
@@ -55,9 +57,16 @@ def test_football_sections_keep_their_ids():
         assert f'id="{sid}"' in p
 
 
-def test_basketball_page_is_official_info_only():
-    p = read("basketball.html").lower()
+def test_boys_and_girls_have_separate_tabs():
+    names = [name for name, _ in sports_list("genstatic.py.txt")]
+    for sport in {n.split(" ", 1)[1] for n in names if n.startswith(("Boys ", "Girls "))}:
+        assert names.index(f"Boys {sport}") + 1 == names.index(f"Girls {sport}")  # boys first, side by side
+
+
+@pytest.mark.parametrize("page", ["boys-basketball.html", "girls-basketball.html"])
+def test_basketball_pages_are_official_info_only(page):
+    p = read(page).lower()
     for word in ("predict", "odds", "injur", "win probability", " pick"):
         assert word not in p
-    for sid in ("boys", "girls", "about"):
+    for sid in ("next", "results", "about"):
         assert f'id="{sid}"' in p

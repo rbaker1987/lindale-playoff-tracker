@@ -72,6 +72,7 @@ def test_committed_page_matches_a_fresh_build(capsys):
     assert cb.main([]) == 0
     out = capsys.readouterr().out
     assert "PASS index.html matches the generators" in out
-    assert "PASS basketball.html matches the generators" in out
+    assert "PASS boys-basketball.html matches the generators" in out
+    assert "PASS girls-basketball.html matches the generators" in out
     assert not os.path.exists(os.path.join(ROOT, "static"))
     assert not os.path.exists(os.path.join(ROOT, "odds.json"))

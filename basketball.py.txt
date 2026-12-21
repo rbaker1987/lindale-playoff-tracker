@@ -1,4 +1,5 @@
-# Builds static/basketball.html, the Basketball tab of the Lindale sports page (run with Python 3.12+).
+# Builds static/boys-basketball.html and static/girls-basketball.html, the Boys basketball and Girls basketball
+# tabs of the Lindale sports page (run with Python 3.12+). Ralph's rule (Dec 21): boys and girls get separate tabs.
 # Official info only, Lindale only: schedules from Lindale ISD's athletics site, scores from MaxPreps (UIL's
 # official stats partner) cross-checked against other reports. No predictions, odds, picks or injury notes.
 # Refresh runs edit the data below, then rebuild with: python3 tools/check_build.py --write
@@ -7,8 +8,7 @@ e=lambda v:'' if v is None else html.escape(str(v))
 
 UPDATED='Dec 21, 2026'
 # Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
-SPORTS=[('Football','./'),('Basketball','basketball.html')]
-CURRENT='Basketball'
+SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html')]
 DISTRICT='District 15-4A'
 DISTRICT_TEAMS='Athens, Brownsboro, Canton, Kemp, Lindale, Mabank and Van'
 GYM='Lindale High School Gymnasium'
@@ -93,20 +93,14 @@ def table(head,rows,cls=None):
     b=''.join('<tr'+(f' class="{cls(r)}"' if cls and cls(r) else '')+'>'+''.join(f'<td data-label="{e(head[j])}">{e(x) if x is not None else "Not posted"}</td>' for j,x in enumerate(r))+'</tr>' for r in rows)
     return f'<div class="wrap stack"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
-def team(sid,name,intro,results,nxt):
+def page(current,file,team_name,title,intro,results,nxt,other_tab,other_file):
+    tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if t==current else '')+f'>{t}</a>' for t,h in SPORTS)+'</nav>'
     played=[r for r in results if r[2]]; unposted=len(results)-len(played)
     rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {DISTRICT}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(intro)}' if intro else '')+'</p>'
-    res=[(d,o,r,n) for d,o,r,n in results]
-    return f'''<section id="{sid}"><h2>{name}</h2>
-{rec}
-<h3>Coming up</h3>{table(['Date','Opponent','Site','Time'],nxt)}
-<h3>Results</h3>{table(['Date','Opponent','Result','Note'],res,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))}
-</section>'''
-
-tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if t==CURRENT else '')+f'>{t}</a>' for t,h in SPORTS)+'</nav>'
-P=f'''<!DOCTYPE html>
+    res=table(['Date','Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
+    P=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lindale Eagles sports: Basketball</title>
+<title>Lindale Eagles sports: {current}</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="theme-color" content="#003399">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Public+Sans:wght@400;600&display=swap">
@@ -143,21 +137,27 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 </style></head><body><main>
 {tabs}
 <header>
-<div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>Lindale basketball 2026-27</h1>
+<div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{title} 2026-27</h1>
 <div class="stamp">Updated {UPDATED}</div></div></div>
-<nav aria-label="Page sections"><a href="#boys">Boys</a><a href="#girls">Girls</a><a href="#about">District and sources</a></nav>
-<p>Varsity schedules and results for the Lindale Eagles and Lady Eagles. Both teams play in {DISTRICT} ({DISTRICT_TEAMS}), and district play runs from mid-December into February.</p>
+<nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#about">District and sources</a></nav>
+<p>Varsity schedule and results for the {team_name}, who play in {DISTRICT} ({DISTRICT_TEAMS}). District play runs from mid-December into February. The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.</p>
+{rec}
 </header>
-{team('boys','Boys: Lindale Eagles',BOYS_INTRO,BOYS_RESULTS,BOYS_NEXT)}
-{team('girls','Girls: Lindale Lady Eagles',GIRLS_INTRO,GIRLS_RESULTS,GIRLS_NEXT)}
+<section id="next"><h2>Coming up</h2>{table(['Date','Opponent','Site','Time'],nxt)}</section>
+<section id="results"><h2>Results</h2>{res}</section>
 <section id="about"><h2>District and sources</h2>
 <ul>
 <li>{DISTRICT}: {DISTRICT_TEAMS}. Each team plays the others twice.</li>
-<li>Schedules, sites and times: <a href="https://www.lindaleathletics.org/sport/basketball/boys">Lindale ISD athletics, boys</a> and <a href="https://www.lindaleathletics.org/sport/basketball/girls">girls</a>.</li>
-<li>Scores: <a href="https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/schedule/">MaxPreps, boys</a> and <a href="https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/girls/schedule/">girls</a> (UIL's official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale's Hudl pages. Notes in the results tables say where sources differ.</li>
+<li>Schedule, sites and times: <a href="https://www.lindaleathletics.org/sport/basketball/{file}">Lindale ISD athletics</a>.</li>
+<li>Scores: <a href="{MAXPREPS[file]}">MaxPreps</a> (UIL's official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale's Hudl pages. Notes in the results table say where sources differ.</li>
 <li>Game video and live streams: <a href="https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school">Lindale High School on Hudl</a>.</li>
 </ul>
-<p class="lab">Records count only games with a posted score, so they can differ from other sites' totals (Lindale's Hudl pages show 5-9-1 for the boys and 13-6 for the girls). Times are Central.</p>
+<p class="lab">The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page shows {HUDL[file]}). Times are Central.</p>
 </section>
 </main></body></html>'''
-os.makedirs('static',exist_ok=True); open('static/basketball.html','w').write(P); print(len(P))
+    os.makedirs('static',exist_ok=True); open(f'static/{file}-basketball.html','w').write(P); return len(P)
+
+MAXPREPS={'boys':'https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/schedule/','girls':'https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/girls/schedule/'}
+HUDL={'boys':'5-9-1','girls':'13-6'}
+print(page('Boys basketball','boys','Lindale Eagles boys basketball team','Lindale boys basketball',BOYS_INTRO,BOYS_RESULTS,BOYS_NEXT,'Girls basketball','girls-basketball.html'),
+      page('Girls basketball','girls','Lindale Lady Eagles girls basketball team','Lindale girls basketball',GIRLS_INTRO,GIRLS_RESULTS,GIRLS_NEXT,'Boys basketball','boys-basketball.html'))
