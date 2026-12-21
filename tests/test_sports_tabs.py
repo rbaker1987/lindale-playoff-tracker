@@ -1,32 +1,72 @@
-"""The page carries the sports tab bar, with Football as the current tab on index.html.
+"""Every sport page carries the same sports tab bar, with its own tab marked current.
 
-Football stays at index.html so old links (and #section links like #games or #stats) keep working.
-Run from the repo root: python3 -m pytest tests
+Football stays at index.html so old links (and #section links like #games or #stats) keep working; each
+other sport has its own page beside it. Run from the repo root: python3 -m pytest tests
 """
+import ast
 import os
 import re
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGES = {"Football": ("index.html", "genstatic.py.txt"),
+         "Boys basketball": ("boys-basketball.html", "basketball.py.txt"),
+         "Girls basketball": ("girls-basketball.html", "basketball.py.txt")}
 
 
-def page():
-    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+def read(name):
+    with open(os.path.join(ROOT, name), encoding="utf-8") as f:
         return f.read()
 
 
-def test_tab_bar_comes_first_with_football_current():
-    p = page()
-    bar = re.search(r'<nav class="sports" aria-label="Sports">(.*?)</nav>', p)
+def sports_list(script):
+    m = re.search(r"^SPORTS=(\[.*\])$", read(script), re.M)
+    assert m, f"no SPORTS list in {script}"
+    return ast.literal_eval(m.group(1))
+
+
+def tabs(page):
+    bar = re.search(r'<nav class="sports" aria-label="Sports">(.*?)</nav>', page)
     assert bar, "no sports tab bar"
-    assert p.index('<nav class="sports"') < p.index("<header>")  # above the football page's own header
-    tabs = re.findall(r'<a href="([^"]+)"( aria-current="page")?>([^<]+)</a>', bar.group(1))
-    assert tabs[0] == ("./", ' aria-current="page"', "Football")
-    assert sum(1 for _, cur, _ in tabs if cur) == 1  # exactly one current tab
-    assert len({name for _, _, name in tabs}) == len(tabs)  # no sport listed twice
+    return re.findall(r'<a href="([^"]+)"( aria-current="page")?>([^<]+)</a>', bar.group(1))
+
+
+def test_every_script_lists_the_same_tabs_and_each_page_exists():
+    lists = [sports_list(script) for _, script in PAGES.values()]
+    assert all(x == lists[0] for x in lists)
+    assert lists[0][0] == ("Football", "./")
+    assert [name for name, _ in lists[0]] == list(PAGES)
+    for name, href in lists[0][1:]:
+        assert href == PAGES[name][0] and os.path.exists(os.path.join(ROOT, href))
+
+
+@pytest.mark.parametrize("sport", list(PAGES))
+def test_tab_bar_comes_first_with_this_sport_current(sport):
+    p = read(PAGES[sport][0])
+    assert p.index('<nav class="sports"') < p.index("<header>")
+    t = tabs(p)
+    assert [name for _, _, name in t] == list(PAGES)
+    assert [name for _, cur, name in t if cur] == [sport]
+    assert f"<title>Lindale Eagles sports: {sport}</title>" in p
 
 
 def test_football_sections_keep_their_ids():
-    p = page()
+    p = read("index.html")
     for sid in ("story", "coach", "games", "stats"):
         assert f'id="{sid}"' in p
-    assert "<title>Lindale Eagles sports: Football</title>" in p
+
+
+def test_boys_and_girls_have_separate_tabs():
+    names = [name for name, _ in sports_list("genstatic.py.txt")]
+    for sport in {n.split(" ", 1)[1] for n in names if n.startswith(("Boys ", "Girls "))}:
+        assert names.index(f"Boys {sport}") + 1 == names.index(f"Girls {sport}")  # boys first, side by side
+
+
+@pytest.mark.parametrize("page", ["boys-basketball.html", "girls-basketball.html"])
+def test_basketball_pages_are_official_info_only(page):
+    p = read(page).lower()
+    for word in ("predict", "odds", "injur", "win probability", " pick"):
+        assert word not in p
+    for sid in ("next", "results", "about"):
+        assert f'id="{sid}"' in p

@@ -62,8 +62,8 @@ def test_build_reports_a_crash(tmp_path, monkeypatch):
     for src, _ in cb.SCRIPTS:
         (tmp_path / src).write_text("raise SystemExit('boom')\n", encoding="utf-8")
     monkeypatch.setattr(cb, "ROOT", str(tmp_path))
-    page, err = cb.build()
-    assert page is None
+    pages, err = cb.build()
+    assert pages is None
     assert "gen.py failed" in err and "boom" in err
 
 
@@ -72,5 +72,7 @@ def test_committed_page_matches_a_fresh_build(capsys):
     assert cb.main([]) == 0
     out = capsys.readouterr().out
     assert "PASS index.html matches the generators" in out
+    assert "PASS boys-basketball.html matches the generators" in out
+    assert "PASS girls-basketball.html matches the generators" in out
     assert not os.path.exists(os.path.join(ROOT, "static"))
     assert not os.path.exists(os.path.join(ROOT, "odds.json"))

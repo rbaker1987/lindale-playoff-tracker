@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Boys basketball and Girls basketball tabs, the next sports on the Lindale sports page, at Ralph's request (Dec 21: the sport order he picked starts with basketball, and "for all sports split girls and boys into separate tabs"). New pages `boys-basketball.html` and `girls-basketball.html`, both built by `basketball.py.txt`, with the same tab bar: each team's varsity record, upcoming games with dates, sites and times from Lindale ISD's athletics site, and every result this season, with notes where sources differ (the boys' Dec 1 Whitehouse score, which MaxPreps lists as 38-43 against 43-49 from the Tyler Morning Telegraph and Lindale's Hudl stream; an Elkhart game MaxPreps lists twice; two Dec 10 boys tournament games with no posted score; the girls' Mineola date). Scores come from MaxPreps, checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale's Hudl pages. Official info only: no predictions, odds, picks or injury notes, and no player stats. District 15-4A members and a sources list close each page. `tools/check_build.py` now builds and checks every page in `PAGES`, and `tests/test_sports_tabs.py` checks that every page has the same tabs.
+
 ### Changed
 
 - The page is now the Football tab of a Lindale sports page, at Ralph's request (Dec 21, "add current page as football and then add additional sports one by one as tabs"). A sports tab bar sits at the top with Football as the current tab; each other sport will get its own tab and page, added one at a time. Football stays at `index.html`, so existing links and section links (#story, #coach, #games, #stats) keep working. The browser tab title is now "Lindale Eagles sports: Football". The tab list is `SPORTS` in `genstatic.py.txt`. New test in `tests/test_sports_tabs.py`.

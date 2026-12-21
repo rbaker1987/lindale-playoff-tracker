@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Check that index.html builds cleanly from the generator scripts.
+"""Check that the pages (index.html and each sport's page) build cleanly from the generator scripts.
 
 Usage (from the repo root, Python 3.12 or newer):
     python3 tools/check_build.py            # rebuild in a temp folder and check
-    python3 tools/check_build.py --write    # same, then copy the fresh build to index.html
+    python3 tools/check_build.py --write    # same, then copy the fresh build over the pages
 
 What it does:
-  1. Runs gen.py.txt then genstatic.py.txt in a temporary folder (so no JSON or
+  1. Runs gen.py.txt, genstatic.py.txt and basketball.py.txt in a temporary folder (so no JSON or
      static/ files land in the repo) and reports any crash with its traceback.
-  2. Compares the fresh build with the committed index.html. A difference means
-     one of the scripts was edited without rebuilding, or index.html was edited
+  2. Compares each fresh page with the committed copy. A difference means
+     one of the scripts was edited without rebuilding, or a page was edited
      by hand (and the next rebuild would undo that edit).
   3. Checks the built page: every tag closes, ids are unique, each "#..." link has
      a target, images have alt text, every table row has one cell per column,
@@ -29,7 +29,9 @@ import tempfile
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = (("gen.py.txt", "gen.py"), ("genstatic.py.txt", "genstatic.py"))
+SCRIPTS = (("gen.py.txt", "gen.py"), ("genstatic.py.txt", "genstatic.py"), ("basketball.py.txt", "basketball.py"))
+# pages the scripts write to static/, each checked against the committed copy in the repo root
+PAGES = ("index.html", "boys-basketball.html", "girls-basketball.html")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 # end tags HTML lets you leave out; closing a parent closes these too
 OPTIONAL_END = {"p", "li", "td", "th", "tr", "thead", "tbody", "option", "dt", "dd"}
@@ -152,7 +154,7 @@ def check_page(page, node=None):
 
 
 def build(python=sys.executable):
-    """Run both generators in a temp folder. Returns (html or None, error text)."""
+    """Run the generators in a temp folder. Returns ({page name: html} or None, error text)."""
     with tempfile.TemporaryDirectory(prefix="lpt-build-") as tmp:
         for src, dst in SCRIPTS:
             shutil.copyfile(os.path.join(ROOT, src), os.path.join(tmp, dst))
@@ -160,8 +162,11 @@ def build(python=sys.executable):
             r = subprocess.run([python, "-I", dst], cwd=tmp, capture_output=True, text=True)
             if r.returncode:
                 return None, f"{dst} failed:\n{r.stderr.strip()}"
-        with open(os.path.join(tmp, "static", "index.html"), encoding="utf-8") as f:
-            return f.read(), ""
+        pages = {}
+        for name in PAGES:
+            with open(os.path.join(tmp, "static", name), encoding="utf-8") as f:
+                pages[name] = f.read()
+        return pages, ""
 
 
 def first_difference(a, b):
@@ -175,35 +180,39 @@ def first_difference(a, b):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--write", action="store_true", help="copy the fresh build over index.html")
+    ap.add_argument("--write", action="store_true", help="copy the fresh build over the committed pages")
     ap.add_argument("--python", default=sys.executable, help="Python 3.12+ used to run the generators")
     args = ap.parse_args(argv)
 
     errors = []
-    built, err = build(args.python)
-    if built is None:
+    pages, err = build(args.python)
+    if pages is None:
         print("FAIL build:\n" + err)
         return 1
-    print(f"PASS build: {len(built):,} characters")
-
-    index = os.path.join(ROOT, "index.html")
-    with open(index, encoding="utf-8") as f:
-        committed = f.read()
-    if args.write and built != committed:
-        with open(index, "w", encoding="utf-8", newline="") as f:
-            f.write(built)
-        committed = built
-        print("wrote index.html")
-    if built == committed:
-        print("PASS index.html matches the generators")
-    else:
-        errors.append("index.html doesn't match a fresh build (run with --write to update it): "
-                      + first_difference(committed, built))
+    print("PASS build: " + ", ".join(f"{name} {len(page):,} characters" for name, page in pages.items()))
 
     node = shutil.which("node")
-    problems = check_page(built, node)
-    errors += problems
-    print(("PASS" if not problems else "FAIL") + " page checks" + ("" if node else " (Node not found, inline script not checked)"))
+    for name, built in pages.items():
+        path = os.path.join(ROOT, name)
+        committed = None
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                committed = f.read()
+        if args.write and built != committed:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(built)
+            committed = built
+            print(f"wrote {name}")
+        if built == committed:
+            print(f"PASS {name} matches the generators")
+        elif committed is None:
+            errors.append(f"{name} is missing (run with --write to create it)")
+        else:
+            errors.append(f"{name} doesn't match a fresh build (run with --write to update it): "
+                          + first_difference(committed, built))
+        problems = [f"{name}: {p}" for p in check_page(built, node)]
+        errors += problems
+        print(("PASS" if not problems else "FAIL") + f" {name} page checks" + ("" if node else " (Node not found, inline script not checked)"))
 
     for x in errors:
         print("ERROR", x)
