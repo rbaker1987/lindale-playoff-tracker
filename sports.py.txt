@@ -1,5 +1,5 @@
-# Builds static/boys-basketball.html and static/girls-basketball.html, the Boys basketball and Girls basketball
-# tabs of the Lindale sports page (run with Python 3.12+). Ralph's rule (Dec 21): boys and girls get separate tabs.
+# Builds the page for each sport tab after Football (Football is index.html, from genstatic.py.txt) into static/
+# (run with Python 3.12+). Ralph's rules (Dec 21): one sport at a time, boys and girls on separate tabs, boys first.
 # Official info only, Lindale only: schedules from Lindale ISD's athletics site, scores from MaxPreps (UIL's
 # official stats partner) cross-checked against other reports. No predictions, odds, picks or injury notes.
 # Refresh runs edit the data below, then rebuild with: python3 tools/check_build.py --write
@@ -8,11 +8,15 @@ e=lambda v:'' if v is None else html.escape(str(v))
 
 UPDATED='Dec 21, 2026'
 # Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
-SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html')]
-DISTRICT='District 15-4A'
-DISTRICT_TEAMS='Athens, Brownsboro, Canton, Kemp, Lindale, Mabank and Van'
+SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
+ ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html')]
 GYM='Lindale High School Gymnasium'
+STADIUM='Eagle Stadium, Lindale'
+HUDL_URL='https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school'
 
+# ---- Basketball (District 15-4A) ----
+BB_DISTRICT='District 15-4A'
+BB_DISTRICT_TEAMS='Athens, Brownsboro, Canton, Kemp, Lindale, Mabank and Van'
 # Results: (date, opponent, result or None when no score is posted, note). Opponent starts with "vs" for home,
 # "at" for away; tournament games name the tournament. District games end with "(district)".
 BOYS_RESULTS=[
@@ -84,6 +88,56 @@ GIRLS_NEXT=[
 BOYS_INTRO=''
 GIRLS_INTRO='Head coach: Daniel Devisscher (Tyler Morning Telegraph).'
 
+# ---- Soccer (District 12-4A in UIL's 2026-27 soccer alignment; Mineola is in the boys' district only) ----
+# UIL's first day for soccer games is Dec 28; the girls' December games (Whitehouse, Spring Hill, Farmersville)
+# were scrimmages, so no results yet.
+SOC_BOYS_TEAMS='Athens, Brownsboro, Bullard, Grand Saline, Lindale, Mineola, Tyler Chapel Hill and Van'
+SOC_GIRLS_TEAMS='Athens, Brownsboro, Bullard, Grand Saline, Lindale, Tyler Chapel Hill and Van'
+SOC_BOYS_NEXT=[
+ ('Tue Jan 5','vs Marshall',STADIUM,'7 p.m.'),
+ ('Tue Jan 12','vs Kilgore',STADIUM,'7 p.m.'),
+ ('Thu Jan 14','Mabank','Mabank High School','11 a.m.'),
+ ('Fri Jan 15','Ennis','Mabank High School','9 a.m.'),
+ ('Sat Jan 16','Kemp','Mabank High School','2 p.m.'),
+ ('Fri Jan 22','vs Bullard (district)',STADIUM,'7 p.m.'),
+ ('Mon Jan 25','at Brownsboro (district)','Brownsboro High School','7 p.m.'),
+ ('Fri Jan 29','at Athens (district)','Athens High School','7 p.m.'),
+ ('Tue Feb 2','vs Mineola (district)',STADIUM,'7 p.m.'),
+ ('Fri Feb 5','at Van (district)','Van High School','7 p.m.'),
+ ('Tue Feb 9','vs Tyler Chapel Hill (district)',STADIUM,'7 p.m.'),
+ ('Tue Feb 16','at Bullard (district)','Bullard High School','7 p.m.'),
+ ('Thu Feb 18','vs Brownsboro (district)',STADIUM,'7 p.m.'),
+ ('Tue Feb 23','vs Athens (district)',STADIUM,'7 p.m.'),
+ ('Tue Mar 2','vs Van (district)',STADIUM,'7 p.m.'),
+ ('Fri Mar 5','at Tyler Chapel Hill (district)','Bulldog Stadium, Tyler','7 p.m.'),
+ ('Mon Mar 8','vs Grand Saline (district)',STADIUM,'11:30 a.m.'),
+]
+SOC_GIRLS_NEXT=[
+ ('Tue Dec 29','at Terrell','Terrell','5 p.m.'),
+ ('Sat Jan 2','Tyler Legacy','Not listed yet','9 a.m.'),
+ ('Sat Jan 2','Lufkin','Not listed yet','1 p.m.'),
+ ('Tue Jan 5','at Tyler','Rose Stadium, Tyler','7 p.m.'),
+ ('Thu Jan 7','Jacksonville','Bullard High School','10:30 a.m.'),
+ ('Thu Jan 7','Sunnyvale','Bullard High School','6 p.m.'),
+ ('Fri Jan 8','Melissa','Bulldog Stadium','1 p.m.'),
+ ('Thu Jan 14','Spring Hill','Pine Tree Stadium, Longview','8 a.m.'),
+ ('Fri Jan 15','Kemp','Pine Tree High School, Longview','1 p.m.'),
+ ('Fri Jan 15','Sulphur Springs','Pine Tree High School, Longview','7:15 p.m.'),
+ ('Mon Jan 18','vs Royse City',STADIUM,'Noon'),
+ ('Fri Jan 22','at Bullard (district)','Bullard High School','7:15 p.m.'),
+ ('Tue Jan 26','vs Brownsboro (district)',STADIUM,'7:15 p.m.'),
+ ('Fri Jan 29','vs Athens (district)',STADIUM,'7:15 p.m.'),
+ ('Fri Feb 5','vs Van (district)',STADIUM,'6 p.m.'),
+ ('Tue Feb 9','at Tyler Chapel Hill (district)','Chapel Hill High School','7:15 p.m.'),
+ ('Fri Feb 12','at Grand Saline (district)','Grand Saline','5 p.m.'),
+ ('Tue Feb 16','vs Bullard (district)',STADIUM,'7:15 p.m.'),
+ ('Fri Feb 19','at Brownsboro (district)','Brownsboro High School','7:15 p.m.'),
+ ('Tue Feb 23','at Athens (district)','Athens High School','7:15 p.m.'),
+ ('Tue Mar 2','at Van (district)','Van High School','6 p.m.'),
+ ('Fri Mar 5','vs Tyler Chapel Hill (district)',STADIUM,'7:15 p.m.'),
+ ('Mon Mar 8','vs Grand Saline (district)',STADIUM,'10 a.m.'),
+]
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -93,14 +147,24 @@ def table(head,rows,cls=None):
     b=''.join('<tr'+(f' class="{cls(r)}"' if cls and cls(r) else '')+'>'+''.join(f'<td data-label="{e(head[j])}">{e(x) if x is not None else "Not posted"}</td>' for j,x in enumerate(r))+'</tr>' for r in rows)
     return f'<div class="wrap stack"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
-def page(current,file,team_name,title,intro,results,nxt,other_tab,other_file):
-    tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if t==current else '')+f'>{t}</a>' for t,h in SPORTS)+'</nav>'
-    played=[r for r in results if r[2]]; unposted=len(results)-len(played)
-    rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {DISTRICT}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(intro)}' if intro else '')+'</p>'
-    res=table(['Date','Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
+def page(t):
+    """t: one team's page. Keys: tab, file, title, team, district, district_teams, district_note, intro, results,
+    next, no_results, schedule_url, scores_url, record_note, other."""
+    tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'
+    results=t['results']; played=[r for r in results if r[2]]; unposted=len(results)-len(played)
+    if results:
+        rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
+        res=table(['Date','Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
+    else:
+        first=t['next'][0]
+        rec=f'<p>The season starts {e(first[0])} ({e(first[1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
+        res=f'<p>{e(t["no_results"])}</p>'
+    scores=(f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
+            if t['scores_url'] else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>')
+    other_tab,other_file=t['other']
     P=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lindale Eagles sports: {current}</title>
+<title>Lindale Eagles sports: {t['tab']}</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="theme-color" content="#003399">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Public+Sans:wght@400;600&display=swap">
@@ -137,27 +201,49 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 </style></head><body><main>
 {tabs}
 <header>
-<div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{title} 2026-27</h1>
+<div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{t['title']} 2026-27</h1>
 <div class="stamp">Updated {UPDATED}</div></div></div>
 <nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#about">District and sources</a></nav>
-<p>Varsity schedule and results for the {team_name}, who play in {DISTRICT} ({DISTRICT_TEAMS}). District play runs from mid-December into February. The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.</p>
+<p>Varsity schedule and results for the {t['team']}, who play in {t['district']} ({t['district_teams']}). {t['district_note']} The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.</p>
 {rec}
 </header>
-<section id="next"><h2>Coming up</h2>{table(['Date','Opponent','Site','Time'],nxt)}</section>
+<section id="next"><h2>Coming up</h2>{table(['Date','Opponent','Site','Time'],t['next'])}</section>
 <section id="results"><h2>Results</h2>{res}</section>
 <section id="about"><h2>District and sources</h2>
 <ul>
-<li>{DISTRICT}: {DISTRICT_TEAMS}. Each team plays the others twice.</li>
-<li>Schedule, sites and times: <a href="https://www.lindaleathletics.org/sport/basketball/{file}">Lindale ISD athletics</a>.</li>
-<li>Scores: <a href="{MAXPREPS[file]}">MaxPreps</a> (UIL's official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale's Hudl pages. Notes in the results table say where sources differ.</li>
-<li>Game video and live streams: <a href="https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school">Lindale High School on Hudl</a>.</li>
+<li>{t['district']}: {t['district_teams']}. Each team plays the others twice.</li>
+<li>Schedule, sites and times: <a href="{t['schedule_url']}">Lindale ISD athletics</a>.</li>
+{scores}
+<li>Game video and live streams: <a href="{HUDL_URL}">Lindale High School on Hudl</a>.</li>
 </ul>
-<p class="lab">The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page shows {HUDL[file]}). Times are Central.</p>
+<p class="lab">{t['record_note']}Times are Central.</p>
 </section>
 </main></body></html>'''
-    os.makedirs('static',exist_ok=True); open(f'static/{file}-basketball.html','w').write(P); return len(P)
+    os.makedirs('static',exist_ok=True); open(f"static/{t['file']}",'w').write(P); return len(P)
 
-MAXPREPS={'boys':'https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/schedule/','girls':'https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/girls/schedule/'}
-HUDL={'boys':'5-9-1','girls':'13-6'}
-print(page('Boys basketball','boys','Lindale Eagles boys basketball team','Lindale boys basketball',BOYS_INTRO,BOYS_RESULTS,BOYS_NEXT,'Girls basketball','girls-basketball.html'),
-      page('Girls basketball','girls','Lindale Lady Eagles girls basketball team','Lindale girls basketball',GIRLS_INTRO,GIRLS_RESULTS,GIRLS_NEXT,'Boys basketball','boys-basketball.html'))
+BB_NOTE='District play runs from mid-December into February.'
+SOC_NOTE='Games start in late December, and district play runs from late January into March.'
+TEAMS=[
+ dict(tab='Boys basketball',file='boys-basketball.html',title='Lindale boys basketball',team='Lindale Eagles boys basketball team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=BB_NOTE,intro=BOYS_INTRO,results=BOYS_RESULTS,next=BOYS_NEXT,no_results='',
+      schedule_url='https://www.lindaleathletics.org/sport/basketball/boys',scores_url='https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/schedule/',
+      record_note="The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page shows 5-9-1). ",
+      other=('Girls basketball','girls-basketball.html')),
+ dict(tab='Girls basketball',file='girls-basketball.html',title='Lindale girls basketball',team='Lindale Lady Eagles girls basketball team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=BB_NOTE,intro=GIRLS_INTRO,results=GIRLS_RESULTS,next=GIRLS_NEXT,no_results='',
+      schedule_url='https://www.lindaleathletics.org/sport/basketball/girls',scores_url='https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/girls/schedule/',
+      record_note="The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page shows 13-6). ",
+      other=('Boys basketball','boys-basketball.html')),
+ dict(tab='Boys soccer',file='boys-soccer.html',title='Lindale boys soccer',team='Lindale Eagles boys soccer team',
+      district='District 12-4A',district_teams=SOC_BOYS_TEAMS,district_note=SOC_NOTE,intro='',results=[],next=SOC_BOYS_NEXT,
+      no_results="No varsity games yet. Lindale ISD's schedule starts with Marshall on Jan 5; results go here as they're posted.",
+      schedule_url='https://www.lindaleathletics.org/sport/soccer/boys',scores_url=None,
+      record_note="Lindale ISD's schedule lists Grand Saline once and Mineola once so far; any second meetings will be added when they're posted. ",
+      other=('Girls soccer','girls-soccer.html')),
+ dict(tab='Girls soccer',file='girls-soccer.html',title='Lindale girls soccer',team='Lindale Lady Eagles girls soccer team',
+      district='District 12-4A',district_teams=SOC_GIRLS_TEAMS,district_note=SOC_NOTE,intro='',results=[],next=SOC_GIRLS_NEXT,
+      no_results="No varsity games yet. The December games against Whitehouse, Spring Hill and Farmersville were scrimmages (UIL's first day for soccer games is Dec 28). Results go here as they're posted.",
+      schedule_url='https://www.lindaleathletics.org/sport/soccer/girls',scores_url=None,record_note='',
+      other=('Boys soccer','boys-soccer.html')),
+]
+print(*[page(t) for t in TEAMS])
