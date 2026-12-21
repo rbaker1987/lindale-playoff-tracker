@@ -1,0 +1,163 @@
+# Builds static/basketball.html, the Basketball tab of the Lindale sports page (run with Python 3.12+).
+# Official info only, Lindale only: schedules from Lindale ISD's athletics site, scores from MaxPreps (UIL's
+# official stats partner) cross-checked against other reports. No predictions, odds, picks or injury notes.
+# Refresh runs edit the data below, then rebuild with: python3 tools/check_build.py --write
+import html, os
+e=lambda v:'' if v is None else html.escape(str(v))
+
+UPDATED='Dec 21, 2026'
+# Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
+SPORTS=[('Football','./'),('Basketball','basketball.html')]
+CURRENT='Basketball'
+DISTRICT='District 15-4A'
+DISTRICT_TEAMS='Athens, Brownsboro, Canton, Kemp, Lindale, Mabank and Van'
+GYM='Lindale High School Gymnasium'
+
+# Results: (date, opponent, result or None when no score is posted, note). Opponent starts with "vs" for home,
+# "at" for away; tournament games name the tournament. District games end with "(district)".
+BOYS_RESULTS=[
+ ('Nov 14','at Prairiland','L 42-50',''),
+ ('Nov 19','Woden (Wells tournament)','L 46-52',''),
+ ('Nov 19','Elkhart (tournament)','W 84-28','MaxPreps lists this game twice; it counts once here.'),
+ ('Nov 21','Founders Christian (tournament)','L 50-53',''),
+ ('Nov 24','vs Wills Point','W 57-45',''),
+ ('Dec 1','at Whitehouse','L 43-49','Tyler Morning Telegraph and the school\'s Hudl stream; MaxPreps lists 38-43.'),
+ ('Dec 4','vs Sulphur Springs','L 48-66',''),
+ ('Dec 8','vs Hudson','L 41-46','Score from On3; MaxPreps has the recap but no score in its schedule.'),
+ ('Dec 10','Whitesboro (tournament)',None,'Played (the school posted game video); no score posted yet.'),
+ ('Dec 10','Bells (tournament)',None,'Played (the school posted game video); no score posted yet.'),
+ ('Dec 11','Leonard (tournament)','L 59-62',''),
+ ('Dec 12','Blue Ridge (Lone Oak tournament)','L 36-38',''),
+ ('Dec 15','vs Hallsville','W 53-39',''),
+ ('Dec 18','vs Chapel Hill','L 44-58',''),
+]
+GIRLS_RESULTS=[
+ ('Nov 7','at Tyler','W 52-24',''),
+ ('Nov 10','vs Whitehouse','W 43-37',''),
+ ('Nov 14','vs Chapel Hill','W 50-38',''),
+ ('Nov 17','vs Rains','W 73-36',''),
+ ('Nov 19','Georgetown (Forney tournament)','L 36-38',''),
+ ('Nov 19','Amarillo Tascosa (Forney tournament)','L 37-63',''),
+ ('Nov 20','Forney (Forney tournament)','W 44-39',''),
+ ('Nov 21','Prestonwood Christian (Forney tournament)','L 35-41',''),
+ ('Nov 23','vs Hallsville','W 60-41',''),
+ ('Nov 24','at Palestine','W 47-24',''),
+ ('Dec 1','vs Quitman','W 57-45',''),
+ ('Dec 3','Commerce (Caddo Mills tournament)','W 53-30',''),
+ ('Dec 3','Chapel Hill (Caddo Mills tournament)','W 58-25',''),
+ ('Dec 4','Frisco Centennial (Caddo Mills tournament)','L 39-48',''),
+ ('Dec 5','Canutillo (Caddo Mills tournament)','W 49-41',''),
+ ('Dec 8','vs Longview','L 36-43',''),
+ ('Dec 10','Mineola','W 47-44','Date from MaxPreps and Hudl; Lindale ISD\'s schedule lists Dec 11 at Mineola.'),
+ ('Dec 15','at Athens (district)','W 61-28',''),
+]
+# Upcoming varsity games: (date, opponent, site, time), from Lindale ISD's athletics site.
+BOYS_NEXT=[
+ ('Tue Dec 22','vs Kemp (district)',GYM,'12:30 p.m.'),
+ ('Dec 29-30','Holiday tournament','To be announced','To be announced'),
+ ('Sat Jan 2','at Van (district)','Van High School','12:30 p.m.'),
+ ('Tue Jan 5','vs Canton (district)',GYM,'7:30 p.m.'),
+ ('Fri Jan 8','at Mabank (district)','Mabank High School','7:30 p.m.'),
+ ('Tue Jan 12','vs Brownsboro (district)',GYM,'7:30 p.m.'),
+ ('Fri Jan 15','vs Athens (district)',GYM,'7:30 p.m.'),
+ ('Fri Jan 22','at Kemp (district)','Kemp','7:30 p.m.'),
+ ('Tue Jan 26','vs Van (district)',GYM,'7:30 p.m.'),
+ ('Fri Jan 29','at Canton (district)','Canton High School','7:30 p.m.'),
+ ('Tue Feb 2','vs Mabank (district)',GYM,'7:30 p.m.'),
+ ('Fri Feb 5','at Brownsboro (district)','Brownsboro High School','7:30 p.m.'),
+ ('Tue Feb 9','at Athens (district)','Athens High School','7:30 p.m.'),
+]
+GIRLS_NEXT=[
+ ('Tue Dec 22','vs Kemp (district)',GYM,'11:15 a.m.'),
+ ('Dec 28-29','Kaufman holiday tournament','Kaufman','To be announced'),
+ ('Sat Jan 2','at Van (district)','Van High School','11:15 a.m.'),
+ ('Tue Jan 5','vs Canton (district)',GYM,'6:15 p.m.'),
+ ('Fri Jan 8','at Mabank (district)','Mabank High School','6:15 p.m.'),
+ ('Tue Jan 12','vs Brownsboro (district)',GYM,'6:15 p.m.'),
+ ('Fri Jan 15','vs Athens (district)',GYM,'6:15 p.m.'),
+ ('Fri Jan 22','at Kemp (district)','Kemp','6:15 p.m.'),
+ ('Tue Jan 26','vs Van (district)',GYM,'6:15 p.m.'),
+ ('Fri Jan 29','at Canton (district)','Canton High School','6:15 p.m.'),
+ ('Tue Feb 2','vs Mabank (district)',GYM,'6:15 p.m.'),
+ ('Fri Feb 5','at Brownsboro (district)','Brownsboro High School','6:15 p.m.'),
+]
+BOYS_INTRO=''
+GIRLS_INTRO='Head coach: Daniel Devisscher (Tyler Morning Telegraph).'
+
+def record(rows,district=False):
+    rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
+    return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
+
+def table(head,rows,cls=None):
+    h=''.join(f'<th>{x}</th>' for x in head)
+    b=''.join('<tr'+(f' class="{cls(r)}"' if cls and cls(r) else '')+'>'+''.join(f'<td data-label="{e(head[j])}">{e(x) if x is not None else "Not posted"}</td>' for j,x in enumerate(r))+'</tr>' for r in rows)
+    return f'<div class="wrap stack"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+
+def team(sid,name,intro,results,nxt):
+    played=[r for r in results if r[2]]; unposted=len(results)-len(played)
+    rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {DISTRICT}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(intro)}' if intro else '')+'</p>'
+    res=[(d,o,r,n) for d,o,r,n in results]
+    return f'''<section id="{sid}"><h2>{name}</h2>
+{rec}
+<h3>Coming up</h3>{table(['Date','Opponent','Site','Time'],nxt)}
+<h3>Results</h3>{table(['Date','Opponent','Result','Note'],res,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))}
+</section>'''
+
+tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if t==CURRENT else '')+f'>{t}</a>' for t,h in SPORTS)+'</nav>'
+P=f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lindale Eagles sports: Basketball</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#003399">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Public+Sans:wght@400;600&display=swap">
+<style>
+:root{{--bg:#f5f6f8;--panel:#ffffff;--ink:#0b0d12;--muted:#4a505c;--line:#d8dbe2;--accent:#003399;--loss:#c9781c;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Public Sans",system-ui,sans-serif}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#0a0b0f;--panel:#14161c;--ink:#f2f4f8;--muted:#a0a6b4;--line:#2a2d36;--accent:#6ea6f5;--loss:#e9a14a;color-scheme:dark}}}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;border-top:10px solid #003399;border-image:linear-gradient(#0b0d12 0 4px,#003399 4px 10px) 10 0 0 0/10px 0 0 0 stretch}}
+main{{max-width:1080px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:30px}}
+h1,h2,h3{{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.01em}}
+h1{{font-size:2.5rem;line-height:1.05}} h2{{font-size:1.55rem;margin-bottom:10px}} h3{{font-size:1.2rem;margin:14px 0 6px}}
+p{{margin:0 0 8px;max-width:70ch;text-wrap:pretty}} section{{min-width:0}} section[id]{{scroll-margin-top:12px}}
+.lab{{color:var(--muted);font-size:.8rem}}
+.brand{{display:flex;align-items:center;gap:18px;margin-bottom:6px}} .logo{{width:104px;height:auto;flex:0 0 auto}}
+@media (prefers-color-scheme:dark){{.logo{{background:#fff;border-radius:14px;padding:8px}}}}
+.stamp{{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:8px 0 12px;color:var(--muted);font-size:.8rem}}
+nav{{display:flex;gap:6px 16px;flex-wrap:wrap;margin:0 0 12px;font-size:.88rem}} nav a{{color:var(--accent);text-decoration:none;font-weight:600}} nav a:hover{{text-decoration:underline}}
+nav.sports{{flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:-12px 0 -14px;border-bottom:2px solid var(--line)}} nav.sports a{{flex:0 0 auto;padding:6px 14px 8px;margin-bottom:-2px;border-bottom:3px solid transparent;font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;color:var(--muted)}} nav.sports a:hover{{color:var(--ink);text-decoration:none}} nav.sports a[aria-current]{{color:var(--accent);border-bottom-color:var(--accent)}}
+.wrap{{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}}
+table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}}
+th,td{{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}}
+th{{color:var(--muted);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}}
+tbody tr:last-child td{{border-bottom:0}} tr.win td:nth-child(3){{color:var(--accent);font-weight:600}} tr.loss td:nth-child(3){{color:var(--loss);font-weight:600}}
+td:last-child{{color:var(--muted)}} ul{{margin:0;padding-left:1.1em}} li{{margin:3px 0}}
+@media (max-width:640px){{
+main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px}} .brand{{gap:12px}}
+.stack table,.stack tbody{{display:block;width:100%}} .stack thead{{display:none}}
+.stack tr{{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}} .stack tbody tr:last-child{{border-bottom:0}}
+.stack td{{display:block;border:0;padding:0;min-width:0}} .stack td:empty{{display:none}}
+.stack td::before{{content:attr(data-label);display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;font-weight:400}}
+}}
+@media print{{nav{{display:none}} body{{background:#fff;font-size:11px}} main{{padding:0;gap:16px;max-width:none}} tr{{break-inside:avoid}}}}
+</style></head><body><main>
+{tabs}
+<header>
+<div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>Lindale basketball 2026-27</h1>
+<div class="stamp">Updated {UPDATED}</div></div></div>
+<nav aria-label="Page sections"><a href="#boys">Boys</a><a href="#girls">Girls</a><a href="#about">District and sources</a></nav>
+<p>Varsity schedules and results for the Lindale Eagles and Lady Eagles. Both teams play in {DISTRICT} ({DISTRICT_TEAMS}), and district play runs from mid-December into February.</p>
+</header>
+{team('boys','Boys: Lindale Eagles',BOYS_INTRO,BOYS_RESULTS,BOYS_NEXT)}
+{team('girls','Girls: Lindale Lady Eagles',GIRLS_INTRO,GIRLS_RESULTS,GIRLS_NEXT)}
+<section id="about"><h2>District and sources</h2>
+<ul>
+<li>{DISTRICT}: {DISTRICT_TEAMS}. Each team plays the others twice.</li>
+<li>Schedules, sites and times: <a href="https://www.lindaleathletics.org/sport/basketball/boys">Lindale ISD athletics, boys</a> and <a href="https://www.lindaleathletics.org/sport/basketball/girls">girls</a>.</li>
+<li>Scores: <a href="https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/schedule/">MaxPreps, boys</a> and <a href="https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/girls/schedule/">girls</a> (UIL's official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale's Hudl pages. Notes in the results tables say where sources differ.</li>
+<li>Game video and live streams: <a href="https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school">Lindale High School on Hudl</a>.</li>
+</ul>
+<p class="lab">Records count only games with a posted score, so they can differ from other sites' totals (Lindale's Hudl pages show 5-9-1 for the boys and 13-6 for the girls). Times are Central.</p>
+</section>
+</main></body></html>'''
+os.makedirs('static',exist_ok=True); open('static/basketball.html','w').write(P); print(len(P))
