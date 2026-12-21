@@ -11,8 +11,10 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = {"Football": ("index.html", "genstatic.py.txt"),
-         "Boys basketball": ("boys-basketball.html", "basketball.py.txt"),
-         "Girls basketball": ("girls-basketball.html", "basketball.py.txt")}
+         "Boys basketball": ("boys-basketball.html", "sports.py.txt"),
+         "Girls basketball": ("girls-basketball.html", "sports.py.txt"),
+         "Boys soccer": ("boys-soccer.html", "sports.py.txt"),
+         "Girls soccer": ("girls-soccer.html", "sports.py.txt")}
 
 
 def read(name):
@@ -21,7 +23,7 @@ def read(name):
 
 
 def sports_list(script):
-    m = re.search(r"^SPORTS=(\[.*\])$", read(script), re.M)
+    m = re.search(r"^SPORTS=(\[.*?\])$", read(script), re.M | re.S)
     assert m, f"no SPORTS list in {script}"
     return ast.literal_eval(m.group(1))
 
@@ -63,8 +65,8 @@ def test_boys_and_girls_have_separate_tabs():
         assert names.index(f"Boys {sport}") + 1 == names.index(f"Girls {sport}")  # boys first, side by side
 
 
-@pytest.mark.parametrize("page", ["boys-basketball.html", "girls-basketball.html"])
-def test_basketball_pages_are_official_info_only(page):
+@pytest.mark.parametrize("page", [p for p, script in PAGES.values() if script == "sports.py.txt"])
+def test_sport_pages_are_official_info_only(page):
     p = read(page).lower()
     for word in ("predict", "odds", "injur", "win probability", " pick"):
         assert word not in p

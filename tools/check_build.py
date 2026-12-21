@@ -6,7 +6,7 @@ Usage (from the repo root, Python 3.12 or newer):
     python3 tools/check_build.py --write    # same, then copy the fresh build over the pages
 
 What it does:
-  1. Runs gen.py.txt, genstatic.py.txt and basketball.py.txt in a temporary folder (so no JSON or
+  1. Runs gen.py.txt, genstatic.py.txt and sports.py.txt in a temporary folder (so no JSON or
      static/ files land in the repo) and reports any crash with its traceback.
   2. Compares each fresh page with the committed copy. A difference means
      one of the scripts was edited without rebuilding, or a page was edited
@@ -29,9 +29,9 @@ import tempfile
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = (("gen.py.txt", "gen.py"), ("genstatic.py.txt", "genstatic.py"), ("basketball.py.txt", "basketball.py"))
+SCRIPTS = (("gen.py.txt", "gen.py"), ("genstatic.py.txt", "genstatic.py"), ("sports.py.txt", "sports.py"))
 # pages the scripts write to static/, each checked against the committed copy in the repo root
-PAGES = ("index.html", "boys-basketball.html", "girls-basketball.html")
+PAGES = ("index.html", "boys-basketball.html", "girls-basketball.html", "boys-soccer.html", "girls-soccer.html")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 # end tags HTML lets you leave out; closing a parent closes these too
 OPTIONAL_END = {"p", "li", "td", "th", "tr", "thead", "tbody", "option", "dt", "dd"}
