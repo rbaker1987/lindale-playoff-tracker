@@ -31,7 +31,7 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = (("gen.py.txt", "gen.py"), ("genstatic.py.txt", "genstatic.py"), ("sports.py.txt", "sports.py"))
 # pages the scripts write to static/, each checked against the committed copy in the repo root
-PAGES = ("index.html", "boys-basketball.html", "girls-basketball.html", "boys-soccer.html", "girls-soccer.html", "baseball.html")
+PAGES = ("index.html", "boys-basketball.html", "girls-basketball.html", "boys-soccer.html", "girls-soccer.html", "baseball.html", "softball.html")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 # end tags HTML lets you leave out; closing a parent closes these too
 OPTIONAL_END = {"p", "li", "td", "th", "tr", "thead", "tbody", "option", "dt", "dd"}

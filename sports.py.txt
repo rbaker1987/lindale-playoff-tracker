@@ -9,7 +9,7 @@ e=lambda v:'' if v is None else html.escape(str(v))
 UPDATED='Dec 21, 2026'
 # Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
- ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html')]
+ ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html')]
 GYM='Lindale High School Gymnasium'
 STADIUM='Eagle Stadium, Lindale'
 HUDL_URL='https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school'
@@ -174,6 +174,33 @@ BASEBALL_NEXT=[
  ('Sat May 1','vs Hughes Springs',COMPLEX,'Noon'),
 ]
 
+# ---- Softball (District 15-4A in UIL's 2026-27 softball alignment, the same schools as basketball and baseball) ----
+# Dates and times from Lindale ISD's schedule (varsity), checked against MaxPreps. MaxPreps doesn't list the
+# January and early February games yet, and the two sites differ on a few games, noted in the rows.
+SOFTBALL_NEXT=[
+ ('Sat Jan 30','vs Bullard (at Bullard)','Bullard','10 a.m.'),
+ ('Sat Jan 30','vs Hughes Springs (at Bullard)','Bullard','Noon'),
+ ('Tue Feb 2','vs Malakoff',COMPLEX+' (Lindale ISD; MaxPreps lists Malakoff on Tue Mar 2 at Malakoff instead)','6 p.m.'),
+ ('Sat Feb 6','vs Longview, Marshall and Carthage (at Carthage)','Carthage','Not listed yet'),
+ ('Tue Feb 9','vs Lancaster',COMPLEX,'6 p.m.'),
+ ('Tue Feb 16','vs Tatum',COMPLEX,'6 p.m.'),
+ ('Tue Feb 23','vs Rusk',COMPLEX,'6 p.m.'),
+ ('Tue Mar 2','at Malakoff','Malakoff (MaxPreps only)','6 p.m.'),
+ ('Tue Mar 9','vs Mabank (district)',COMPLEX,'6:30 p.m.'),
+ ('Fri Mar 12','at Canton (district)','Canton (MaxPreps lists Thu Mar 11)','6:30 p.m.'),
+ ('Tue Mar 16','vs Athens (district)',COMPLEX,'6:30 p.m.'),
+ ('Fri Mar 19','at Van (district)','Van','6:30 p.m. (MaxPreps: 6 p.m.)'),
+ ('Tue Mar 23','vs Kemp (district)',COMPLEX,'6:30 p.m.'),
+ ('Thu Mar 25','at Brownsboro (district)','Brownsboro','6:30 p.m.'),
+ ('Tue Mar 30','vs Hallsville',COMPLEX+' (MaxPreps only)','6 p.m.'),
+ ('Fri Apr 2','at Mabank (district)','Mabank','6:30 p.m.'),
+ ('Tue Apr 6','vs Canton (district)',COMPLEX,'6:30 p.m.'),
+ ('Fri Apr 9','at Athens (district)','Athens','6:30 p.m.'),
+ ('Tue Apr 13','vs Van (district)',COMPLEX,'6:30 p.m.'),
+ ('Fri Apr 16','at Kemp (district)','Kemp','6:30 p.m.'),
+ ('Tue Apr 20','vs Brownsboro (district)',COMPLEX,'6:30 p.m.'),
+]
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -288,6 +315,13 @@ TEAMS=[
       no_results="No games yet. The season opens Mon Feb 22 against Wills Point; results go here as they're posted.",
       schedule_url='https://www.lindaleathletics.org/sport/baseball/boys',scores_url=None,
       record_note="Times come from MaxPreps where it lists the game and from Lindale ISD's schedule otherwise; Lindale ISD's schedule shows many evening games at 7:30 p.m. that MaxPreps lists at 7 p.m., so check close to game day. ",
+      other=None),
+ dict(tab='Softball',file='softball.html',title='Lindale softball',team='Lindale Lady Eagles softball team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note='The season opens at the end of January, and district play runs from early March to Apr 20, playing each district team twice.',
+      intro='',results=[],next=SOFTBALL_NEXT,
+      no_results="No games yet. The season opens Sat Jan 30 at Bullard; results go here as they're posted.",
+      schedule_url='https://www.lindaleathletics.org/sport/softball/girls',scores_url=None,
+      record_note="Dates and times come from Lindale ISD's schedule; rows note where MaxPreps differs (the Canton date, the Van time, the Malakoff game, and a Hallsville game only MaxPreps lists), so check close to game day. ",
       other=None),
 ]
 print(*[page(t) for t in TEAMS])
