@@ -446,7 +446,7 @@ _out=lin is None  # Lindale knocked out: no bold Lindale rows, no note about bol
 # (name, page) pair here in the order the tabs should show, and give that sport's page the same tab bar.
 # Ralph's rule (Dec 21): boys and girls teams get separate tabs, boys first.
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
- ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html')]
+ ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html')]
 _tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if t=='Football' else '')+f'>{t}</a>' for t,h in SPORTS)+'</nav>\n'
 # Page pieces used by both layouts (Lindale alive, season over). Refresh runs edit their text here.
 _brand=f'''<div class="brand"><img class="logo" src="{LOGO}" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>Lindale 4A Division&nbsp;I playoff tracker</h1>
