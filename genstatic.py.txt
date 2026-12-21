@@ -441,6 +441,11 @@ artsec=GAMEDAY+'\n'+ARTICLE.replace('give Lindale a 28% chance',f"give Lindale a
 ups=sorted([r for r in results if not r['fav_won'] and r['pred_margin']>=7],key=lambda r:-r['pred_margin'])
 w=sum(1 for r in season if r['margin']>0); n=len(season)
 _out=lin is None  # Lindale knocked out: no bold Lindale rows, no note about bold rows
+# Sports tabs: the Lindale sports page has one tab per sport. Football is this page (index.html, so old links
+# and #section links keep working); each other sport gets its own page next to it. To add a sport, add a
+# (name, page) pair here in the order the tabs should show, and give that sport's page the same tab bar.
+SPORTS=[('Football','./')]
+_tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if t=='Football' else '')+f'>{t}</a>' for t,h in SPORTS)+'</nav>\n'
 # Page pieces used by both layouts (Lindale alive, season over). Refresh runs edit their text here.
 _brand=f'''<div class="brand"><img class="logo" src="{LOGO}" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>Lindale 4A Division&nbsp;I playoff tracker</h1>
 <div class="stamp">Odds as of {d}</div></div></div>'''
@@ -741,7 +746,7 @@ if _art and not over:
     _intro=''; _nextsec=''; _nextnav=''
 P=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lindale Eagles 4A Division I playoff tracker</title>
+<title>Lindale Eagles sports: Football</title>
 <link rel="icon" type="image/png" href="{ICON}">
 <meta name="theme-color" content="#003399">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Public+Sans:wght@400;600&display=swap">
@@ -783,6 +788,7 @@ ul{{margin:0;padding-left:1.1em}} .sugg{{border-left:4px solid var(--upset);back
 @media (min-width:1500px){{body{{font-size:16.5px}} main{{max-width:1280px;padding-top:40px}} h1{{font-size:2.9rem}} h2{{font-size:1.75rem}}}}
 @media (min-width:2200px){{body{{font-size:18px}} main{{max-width:1440px}}}}
 nav{{display:flex;gap:6px 16px;flex-wrap:wrap;margin:0 0 12px;font-size:.88rem}} nav a{{color:var(--accent);text-decoration:none;font-weight:600}} nav a:hover{{text-decoration:underline}} section[id],.two[id]{{scroll-margin-top:12px}}
+nav.sports{{flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:-12px 0 -14px;border-bottom:2px solid var(--line)}} nav.sports a{{flex:0 0 auto;padding:6px 14px 8px;margin-bottom:-2px;border-bottom:3px solid transparent;font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;color:var(--muted)}} nav.sports a:hover{{color:var(--ink);text-decoration:none}} nav.sports a[aria-current]{{color:var(--accent);border-bottom-color:var(--accent)}}
 td.w{{white-space:normal;min-width:150px}} td small{{display:block;color:var(--muted);font-size:.78rem;white-space:normal;font-weight:400}}
 .wrap{{background:linear-gradient(to right,var(--panel) 30%,transparent),linear-gradient(to left,var(--panel) 30%,transparent),linear-gradient(to right,rgba(0,0,0,.18),transparent 12px),linear-gradient(to left,rgba(0,0,0,.18),transparent 12px);background-repeat:no-repeat;background-size:40px 100%,40px 100%,14px 100%,14px 100%;background-position:left,right,left,right;background-attachment:local,local,scroll,scroll;background-color:var(--panel)}}
 .bracket{{align-items:stretch}} .bcol{{display:flex;flex-direction:column;gap:6px}} .bbody{{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}}
@@ -803,7 +809,7 @@ main{{padding:20px 14px 40px;gap:24px}} .art{{padding:14px}} .rnd .th .rd{{flex:
 tr[hidden]{{display:none!important}} .tog td{{border-top:0;padding-top:2px}} .tog button{{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer}} .tog button:hover{{text-decoration:underline}} td.tc::before{{display:none!important}}
 @media print{{tr[hidden]{{display:table-row!important}} .tog{{display:none}} nav{{display:none}} body{{background:#fff;font-size:11px}} main{{padding:0;gap:16px;max-width:none}} .wrap{{overflow:visible}} th,td{{white-space:normal;padding:3px 6px}} tr,.card,.bbox,.next,svg{{break-inside:avoid}} h2,h3{{break-after:avoid}}}}
 </style></head><body><main>
-'''+(_endbody if over else f'''<header>
+{_tabs}'''+(_endbody if over else f'''<header>
 {_brand}
 <nav aria-label="Page sections">{_nextnav}{artnav}{wxnav}<a href="#watch">Players</a>{_roadnav}<a href="#charts">Charts</a><a href="#results">Results</a></nav>
 {_intro}
