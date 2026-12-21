@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lindale playoff tracker page (`index.html`), with the generator scripts kept as `gen.py.txt` and `genstatic.py.txt`.
+Lindale sports page. Football is `index.html`, built from the generator scripts kept as `gen.py.txt` and `genstatic.py.txt`. Each sport is a tab in the bar at the top of the page; the tab list is `SPORTS` in `genstatic.py.txt`. Football stays at `index.html` so old links keep working; each other sport gets its own page beside it with the same tab bar, added one sport per PR. Official info only, Lindale only: no predictions, odds or picks, and no injury notes about players.
 
 ## Agents
 
