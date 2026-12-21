@@ -9,7 +9,7 @@ e=lambda v:'' if v is None else html.escape(str(v))
 UPDATED='Dec 21, 2026'
 # Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
- ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html')]
+ ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html')]
 GYM='Lindale High School Gymnasium'
 STADIUM='Eagle Stadium, Lindale'
 HUDL_URL='https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school'
@@ -138,6 +138,42 @@ SOC_GIRLS_NEXT=[
  ('Mon Mar 8','vs Grand Saline (district)',STADIUM,'10 a.m.'),
 ]
 
+# ---- Baseball (District 15-4A in UIL's 2026-27 baseball alignment, the same schools as basketball) ----
+# Dates from Lindale ISD's schedule and MaxPreps, which agree on the district games. Times from MaxPreps where it
+# lists the game, otherwise Lindale ISD's varsity time. Lindale ISD lists JV and varsity games together.
+COMPLEX='Eagles Baseball/Softball Complex, Lindale'
+BASEBALL_NEXT=[
+ ('Mon Feb 22','vs Wills Point',COMPLEX,'7 p.m.'),
+ ('Feb 25-27','Tournament (opponents not listed yet)','Lindale and away','Not listed yet'),
+ ('Fri Feb 26','at Forney (tournament)','Forney','10 a.m.'),
+ ('Thu Mar 4','vs Marshall (tournament)',COMPLEX,'7 p.m.'),
+ ('Fri Mar 5','vs Bullard (tournament)',COMPLEX,'7 p.m.'),
+ ('Sat Mar 6','Tournament (opponent not listed yet)','Not listed yet','Not listed yet'),
+ ('Mar 11-13','Tournament (opponents not listed yet)','Away','Not listed yet'),
+ ('Tue Mar 16','at Athens (district)','Athens','7 p.m.'),
+ ('Fri Mar 19','vs Athens (district)',COMPLEX,'7 p.m.'),
+ ('Mon Mar 22','vs Whitehouse',COMPLEX,'5 p.m.'),
+ ('Tue Mar 23','vs Sulphur Springs',COMPLEX,'7 p.m.'),
+ ('Thu Mar 25','at Pine Tree','Longview','7:30 p.m.'),
+ ('Mon Mar 29','vs Spring Hill',COMPLEX,'5 p.m.'),
+ ('Tue Mar 30','vs Canton (district)',COMPLEX,'7 p.m.'),
+ ('Fri Apr 2','at Canton (district)','Canton','7 p.m.'),
+ ('Mon Apr 5','at Whitehouse','Whitehouse','5 p.m.'),
+ ('Tue Apr 6','at Brownsboro (district)','Brownsboro','7 p.m.'),
+ ('Fri Apr 9','vs Brownsboro (district)',COMPLEX,'7 p.m.'),
+ ('Sat Apr 10','Bullard','Lindale ISD lists Lindale; MaxPreps lists Bullard','Noon'),
+ ('Mon Apr 12','at Spring Hill','Longview','5 p.m.'),
+ ('Tue Apr 13','vs Kemp (district)',COMPLEX,'7 p.m.'),
+ ('Fri Apr 16','at Kemp (district)','Kemp','7:30 p.m.'),
+ ('Mon Apr 19','vs Hallsville',COMPLEX,'5 p.m.'),
+ ('Tue Apr 20','at Van (district)','Van','7 p.m.'),
+ ('Fri Apr 23','vs Van (district)',COMPLEX,'7 p.m.'),
+ ('Mon Apr 26','at Bullard','Bullard','5 p.m.'),
+ ('Tue Apr 27','vs Mabank (district)',COMPLEX,'7 p.m.'),
+ ('Fri Apr 30','at Mabank (district)','Mabank','7:30 p.m.'),
+ ('Sat May 1','vs Hughes Springs',COMPLEX,'Noon'),
+]
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -161,7 +197,8 @@ def page(t):
         res=f'<p>{e(t["no_results"])}</p>'
     scores=(f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
             if t['scores_url'] else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>')
-    other_tab,other_file=t['other']
+    other_tab,other_file=t['other'] or (None,None)
+    other=f' The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.' if other_tab else ''
     P=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lindale Eagles sports: {t['tab']}</title>
@@ -204,7 +241,7 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 <div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{t['title']} 2026-27</h1>
 <div class="stamp">Updated {UPDATED}</div></div></div>
 <nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#about">District and sources</a></nav>
-<p>Varsity schedule and results for the {t['team']}, who play in {t['district']} ({t['district_teams']}). {t['district_note']} The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.</p>
+<p>Varsity schedule and results for the {t['team']}, who play in {t['district']} ({t['district_teams']}). {t['district_note']}{other}</p>
 {rec}
 </header>
 <section id="next"><h2>Coming up</h2>{table(['Date','Opponent','Site','Time'],t['next'])}</section>
@@ -245,5 +282,12 @@ TEAMS=[
       no_results="No varsity games yet. The December games against Whitehouse, Spring Hill and Farmersville were scrimmages (UIL's first day for soccer games is Dec 28). Results go here as they're posted.",
       schedule_url='https://www.lindaleathletics.org/sport/soccer/girls',scores_url=None,record_note='',
       other=('Boys soccer','boys-soccer.html')),
+ dict(tab='Baseball',file='baseball.html',title='Lindale baseball',team='Lindale Eagles baseball team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note='The season opens in late February, and district play runs from mid-March to the end of April.',
+      intro='',results=[],next=BASEBALL_NEXT,
+      no_results="No games yet. The season opens Mon Feb 22 against Wills Point; results go here as they're posted.",
+      schedule_url='https://www.lindaleathletics.org/sport/baseball/boys',scores_url=None,
+      record_note="Times come from MaxPreps where it lists the game and from Lindale ISD's schedule otherwise; Lindale ISD's schedule shows many evening games at 7:30 p.m. that MaxPreps lists at 7 p.m., so check close to game day. ",
+      other=None),
 ]
 print(*[page(t) for t in TEAMS])
