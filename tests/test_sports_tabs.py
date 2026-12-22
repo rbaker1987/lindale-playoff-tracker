@@ -18,7 +18,8 @@ PAGES = {"Football": ("index.html", "genstatic.py.txt"),
          "Baseball": ("baseball.html", "sports.py.txt"),
          "Softball": ("softball.html", "sports.py.txt"),
          "Boys track and field": ("boys-track.html", "sports.py.txt"),
-         "Girls track and field": ("girls-track.html", "sports.py.txt")}
+         "Girls track and field": ("girls-track.html", "sports.py.txt"),
+         "Tennis": ("tennis.html", "sports.py.txt")}
 
 
 def read(name):
@@ -76,3 +77,15 @@ def test_sport_pages_are_official_info_only(page):
         assert word not in p
     for sid in ("next", "results", "about"):
         assert f'id="{sid}"' in p
+
+
+@pytest.mark.parametrize("sport", list(PAGES))
+def test_tab_bar_folds_into_a_menu_without_a_scroll_bar(sport):
+    """Ralph (Dec 21): "nav bar should convert to expandable if it doesnt fit, no scroll bar in nav"."""
+    p = read(PAGES[sport][0])
+    bar = re.search(r'<nav class="sports" aria-label="Sports">(.*?)</nav><script>(.*?)</script>', p, re.S)
+    assert bar, "the tab bar's menu script should follow it"
+    assert f'<button type="button" class="more" aria-expanded="false">Sports: {sport}</button>' in bar.group(1)
+    css = re.search(r"nav\.sports\{[^}]*\}", p).group(0)
+    assert "overflow-x" not in css and "flex-wrap:wrap" in css
+    assert "nav.sports.fold" in p and "scrollWidth" in bar.group(2)
