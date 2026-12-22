@@ -9,7 +9,8 @@ e=lambda v:'' if v is None else html.escape(str(v))
 UPDATED='Dec 21, 2026'
 # Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
- ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html')]
+ ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
+ ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html')]
 GYM='Lindale High School Gymnasium'
 STADIUM='Eagle Stadium, Lindale'
 HUDL_URL='https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school'
@@ -201,6 +202,20 @@ SOFTBALL_NEXT=[
  ('Tue Apr 20','vs Brownsboro (district)',COMPLEX,'6:30 p.m.'),
 ]
 
+# ---- Track and field (District 15-4A in UIL's 2026-27 spring athletics alignment, the same schools as basketball) ----
+# Lindale ISD hasn't posted its 2027 meet schedule yet (checked Dec 21), so Coming up lists UIL's 2027 postseason
+# dates for athletes who qualify. Last season's district results: Lindale ISD athletics (Apr 10, 2026) and the
+# Tyler Morning Telegraph (Apr 10, 2026). Team results only, no individual athletes.
+TRACK_NEXT=[
+ ('By Sat Apr 10','District 15-4A meet','Not posted yet (set by the district)','Not posted yet'),
+ ('By Tue Apr 20','Area meet (for district qualifiers)','Not posted yet','Not posted yet'),
+ ('Fri-Sat Apr 30-May 1','Regional meet (for area qualifiers)','Not posted yet','Not posted yet'),
+ ('Wed May 12','UIL state meet, 4A (for regional qualifiers)','Mike A. Myers Track & Soccer Stadium, Austin','Field events and 3200m 9 a.m., running events 5 p.m.'),
+]
+TRACK_NOTE='The season runs from late February to the district meet in early April, and qualifiers move on to area, regional and state meets.'
+TRACK_NO_RESULTS="No meets yet. Lindale ISD hasn't posted its 2027 meet schedule; meets and team results go here as they're posted."
+TRACK_RECORD_NOTE="Postseason dates are UIL's 2027 deadlines and meet dates; the district sets its own meet date, and UIL says state meet times may change. "
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -212,7 +227,9 @@ def table(head,rows,cls=None):
 
 def page(t):
     """t: one team's page. Keys: tab, file, title, team, district, district_teams, district_note, intro, results,
-    next, no_results, schedule_url, scores_url, record_note, other."""
+    next, no_results, schedule_url, scores_url, record_note, other. Optional meet=True for sports with meets
+    instead of games (track and field): the tables say Meet, and the season line comes from intro alone."""
+    meet=t.get('meet',False)
     tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'
     results=t['results']; played=[r for r in results if r[2]]; unposted=len(results)-len(played)
     if results:
@@ -220,10 +237,10 @@ def page(t):
         res=table(['Date','Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
     else:
         first=t['next'][0]
-        rec=f'<p>The season starts {e(first[0])} ({e(first[1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
+        rec=(f'<p>{e(t["intro"])}</p>' if meet else f'<p>The season starts {e(first[0])} ({e(first[1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
         res=f'<p>{e(t["no_results"])}</p>'
     scores=(f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
-            if t['scores_url'] else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>')
+            if t['scores_url'] else ('<li>Results: Lindale ISD athletics and local news, checked against each other, once meets start.</li>' if meet else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>'))
     other_tab,other_file=t['other'] or (None,None)
     other=f' The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.' if other_tab else ''
     P=f'''<!DOCTYPE html>
@@ -268,17 +285,17 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 <div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{t['title']} 2026-27</h1>
 <div class="stamp">Updated {UPDATED}</div></div></div>
 <nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#about">District and sources</a></nav>
-<p>Varsity schedule and results for the {t['team']}, who play in {t['district']} ({t['district_teams']}). {t['district_note']}{other}</p>
+<p>Varsity schedule and results for the {t['team']}, who {'compete' if meet else 'play'} in {t['district']} ({t['district_teams']}). {t['district_note']}{other}</p>
 {rec}
 </header>
-<section id="next"><h2>Coming up</h2>{table(['Date','Opponent','Site','Time'],t['next'])}</section>
+<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next'])}</section>
 <section id="results"><h2>Results</h2>{res}</section>
 <section id="about"><h2>District and sources</h2>
 <ul>
-<li>{t['district']}: {t['district_teams']}. Each team plays the others twice.</li>
+<li>{t['district']}: {t['district_teams']}. {'The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.'}</li>
 <li>Schedule, sites and times: <a href="{t['schedule_url']}">Lindale ISD athletics</a>.</li>
 {scores}
-<li>Game video and live streams: <a href="{HUDL_URL}">Lindale High School on Hudl</a>.</li>
+<li>{'Video' if meet else 'Game video'} and live streams: <a href="{HUDL_URL}">Lindale High School on Hudl</a>.</li>
 </ul>
 <p class="lab">{t['record_note']}Times are Central.</p>
 </section>
@@ -323,5 +340,17 @@ TEAMS=[
       schedule_url='https://www.lindaleathletics.org/sport/softball/girls',scores_url=None,
       record_note="Dates and times come from Lindale ISD's schedule; rows note where MaxPreps differs (the Canton date, the Van time, the Malakoff game, and a Hallsville game only MaxPreps lists), so check close to game day. ",
       other=None),
+ dict(tab='Boys track and field',file='boys-track.html',title='Lindale boys track and field',team='Lindale Eagles boys track and field team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=TRACK_NOTE,meet=True,
+      intro="Lindale ISD hasn't posted the 2027 meet schedule yet. Last spring Lindale won the District 15-4A boys title with 207 points, ahead of Brownsboro's 94 (Tyler Morning Telegraph), one of Lindale's district titles in all four divisions (Lindale ISD athletics).",
+      results=[],next=TRACK_NEXT,no_results=TRACK_NO_RESULTS,
+      schedule_url='https://www.lindaleathletics.org/sport/track/boys',scores_url=None,record_note=TRACK_RECORD_NOTE,
+      other=('Girls track and field','girls-track.html')),
+ dict(tab='Girls track and field',file='girls-track.html',title='Lindale girls track and field',team='Lindale Lady Eagles girls track and field team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=TRACK_NOTE,meet=True,
+      intro="Lindale ISD hasn't posted the 2027 meet schedule yet. Last spring Lindale won the District 15-4A girls title with 249 points, ahead of Mabank's 103 (Tyler Morning Telegraph), one of Lindale's district titles in all four divisions (Lindale ISD athletics).",
+      results=[],next=TRACK_NEXT,no_results=TRACK_NO_RESULTS,
+      schedule_url='https://www.lindaleathletics.org/sport/track/girls',scores_url=None,record_note=TRACK_RECORD_NOTE,
+      other=('Boys track and field','boys-track.html')),
 ]
 print(*[page(t) for t in TEAMS])
