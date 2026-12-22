@@ -270,9 +270,9 @@ VB_RESULTS=[
  ('Fri Oct 16','vs Kemp (district)','W 3-0',''),
  ('Tue Oct 20','at Athens (district)','W 3-0',''),
  ('Fri Oct 23','at Canton (district)','W 3-0',''),
- ('Thu Oct 29','Henderson (playoffs, first round)','W 3-0','Date from MaxPreps\' results; its schedule list shows Oct 30'),
- ('Tue Nov 3','Caddo Mills (playoffs, second round)','W 3-1','Date from MaxPreps\' results; its schedule list shows Nov 4'),
- ('Thu Nov 5','Aubrey (playoffs, third round)','L 0-3','Date from MaxPreps\' results; its schedule list shows Nov 7'),
+ ('Thu Oct 29','Henderson (playoffs, bi-district)','W 3-0','Date from MaxPreps\' results; its schedule list shows Oct 30'),
+ ('Tue Nov 3','Caddo Mills (playoffs, area)','W 3-1','Date from MaxPreps\' results; its schedule list shows Nov 4'),
+ ('Thu Nov 5','Aubrey (playoffs, regional semifinal)','L 0-3','Date from MaxPreps\' results; its schedule list shows Nov 7'),
 ]
 
 # ---- Cross country (District 15-4A in UIL's 2026-27 cross country alignment, the same schools as basketball) ----
@@ -306,9 +306,9 @@ RANK_MEET="There's no official ranking in this sport: district, regional and sta
 PLAYERS_NONE="No official player stats are posted for this season yet; key players go here once they are."
 COACH_NONE="No head coach is named in the sources checked yet."
 HISTORY_NONE="More of the program's history goes here as records are found."
-def srcs(pairs,extra=''):
-    """A section's Sources line: (name, url) pairs, then any extra sentence."""
-    return '<p class="lab">Sources: '+', '.join(f'<a href="{u}">{e(n)}</a>' for n,u in pairs)+f' (checked {UPDATED}).'+(f' {extra}' if extra else '')+'</p>'
+def srcs(pairs,extra='',checked=None):
+    """A section's Sources line: (name, url) pairs, then any extra sentence. checked overrides the page's date."""
+    return '<p class="lab">Sources: '+', '.join(f'<a href="{u}">{e(n)}</a>' for n,u in pairs)+f' (checked {checked or UPDATED}).'+(f' {extra}' if extra else '')+'</p>'
 
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
@@ -349,6 +349,10 @@ def page(t):
 {srcs(t.get('src_next') or [('Lindale ISD athletics',t['schedule_url'])],'Times are Central. Video and live streams: <a href="'+HUDL_URL+'">Lindale High School on Hudl</a>.')}</section>"""),
      ('results','Results',any(r[2] for r in results),lambda:f"""<section id="results"><h2>Results</h2>{res}
 <p class="lab">{t['record_note']}{re.sub('^<li>|</li>$','',scores)}</p></section>"""),
+     ('standings','District standings',bool(t.get('standings')),lambda:f"""<section id="standings"><h2>District standings</h2>{table(['Team','District','Overall'],t['standings'],cls=lambda r:'us' if r[0]=='Lindale' else '')}{f"<p>{t['standings_text']}</p>" if t.get('standings_text') else ''}
+{srcs(t.get('src_standings') or [('MaxPreps',t.get('scores_url') or t['schedule_url'])],checked=t.get('checked_standings'))}</section>"""),
+     ('bracket','Playoff bracket',bool(t.get('bracket')),lambda:f"""<section id="bracket"><h2>Playoff bracket</h2>{table(['Date','Opponent','Result','Round'],t['bracket'],cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))}{f"<p>{t['bracket_text']}</p>" if t.get('bracket_text') else ''}
+{srcs(t.get('src_bracket') or [('UIL',t['schedule_url'])],checked=t.get('checked_bracket'))}</section>"""),
      ('rankings','Rankings',bool(t.get('rankings')),lambda:f"""<section id="rankings"><h2>Rankings</h2>{table(['Ranking','Lindale','As of'],t['rankings'])}{f"<p>{t['rank_text']}</p>" if t.get('rank_text') else ''}
 {srcs(t.get('src_rank') or [('MaxPreps','https://www.maxpreps.com/tx/lindale/lindale-eagles/')])}</section>"""),
      ('players','Key players',bool(players),lambda:f"""<section id="players"><h2>Key players</h2><p>{players}</p>
@@ -388,7 +392,7 @@ nav.sports{{flex-wrap:wrap;gap:2px;margin:-12px 0 -14px;border-bottom:2px solid 
 table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}}
 th,td{{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}}
 th{{color:var(--muted);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}}
-tbody tr:last-child td{{border-bottom:0}} tr.win td:nth-child(3){{color:var(--accent);font-weight:600}} tr.loss td:nth-child(3){{color:var(--loss);font-weight:600}}
+tr.us td{{font-weight:600}} tbody tr:last-child td{{border-bottom:0}} tr.win td:nth-child(3){{color:var(--accent);font-weight:600}} tr.loss td:nth-child(3){{color:var(--loss);font-weight:600}}
 td:last-child{{color:var(--muted)}} ul{{margin:0;padding-left:1.1em}} li{{margin:3px 0}}
 @media (max-width:640px){{
 main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px}} .brand{{gap:12px}}
@@ -530,6 +534,9 @@ EXTRA={
    history=hist(('2025-26','26-10','8-4',''),('2024-25','12-19','4-8',''),('2023-24','10-18','3-10',''),('2022-23','22-11','8-4',''),('2021-22','21-12','8-3','')),
    history_text='The last five seasons. MaxPreps lists Lindale\'s season records back to 2005-06.',src_history=[('MaxPreps',MP+'basketball/history')]),
  'Girls basketball':dict(
+   standings=[('Brownsboro','2-0','16-5'),('Mabank','2-0','18-2'),('Lindale','1-0','13-5'),('Athens','0-1','6-12'),('Canton','0-1','11-7'),('Kemp','0-1','2-17'),('Van','0-2','5-9')],
+   standings_text='District play started Dec 15. These are the records MaxPreps listed on Dec 22, 2026.',
+   src_standings=[('MaxPreps',MP+'basketball/girls/standings/')],checked_standings='Dec 22, 2026',
    rankings=[('MaxPreps Texas','No. 108','Dec 21, 2026 (checked)')],
    rank_text='This is a MaxPreps computer ranking.',
    src_rank=[('MaxPreps',MP+'basketball/girls/schedule/')],players=NOSTATS,src_players=[('MaxPreps',MP+'basketball/girls/')],
@@ -564,6 +571,9 @@ EXTRA={
    history_text='Spring 2026: Lindale won the District 15-4A girls title with 249 points, ahead of Mabank\'s 103, one of Lindale\'s district titles in all four divisions (varsity and JV, boys and girls).',
    src_history=[('Lindale ISD athletics','https://lindaleathletics.org/news/113541'),('Tyler Morning Telegraph','https://tylerpaper.com/2026/04/10/district-15-4a-track-and-field')]),
  'Tennis':dict(
+   bracket=[('Wed Oct 21','Canyon Randall','L 3-10','4A state semifinal')],
+   bracket_text="Lindale (11-9) reached the 4A state tournament in the fall 2026 team tennis playoffs. Canyon Randall went on to beat Corpus Christi Tuloso-Midway 10-7 in the final on Oct 22 for the 4A state title.",
+   checked_bracket='Dec 22, 2026',src_bracket=[('UIL state team tennis bracket','https://www.uiltexas.org/team-tennis/state/brackets'),('UIL 4A playoff bracket','https://www.uiltexas.org/team-tennis/page/team-tennis-2026-4a-playoff-bracket')],
    src_next=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/tennis/coed'),('UIL',UIL_TEN)],src_rank=[('UIL',UIL_TEN)],
    src_coach=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/tennis/coed'),('MaxPreps',MP+'tennis/')],
    history_text='Lindale reached the UIL 4A team tennis state tournament in fall 2022, its first state trip since the team tennis playoff format began, and lost 11-1 to Canyon Randall in the semifinal. It reached state again in fall 2026 and lost 10-3 to Canyon Randall in the semifinal.',
@@ -573,6 +583,12 @@ EXTRA={
  'Boys powerlifting':dict(rank_text="There's no official ranking in this sport: THSPA regional and state meet results decide who advances.",src_rank=[('THSPA','https://thspa.us/')]),
  'Girls powerlifting':dict(rank_text="There's no official ranking in this sport: THSWPA regional and state meet results decide who advances.",src_rank=[('THSWPA','https://thswpa.com/')]),
  'Volleyball':dict(
+   standings=[('Lindale','12-0','39-6'),('Van','9-3','29-10'),('Canton','7-5','21-23'),('Brownsboro','6-6','16-17'),('Athens','5-7','22-14'),('Mabank','3-9','16-21'),('Kemp','0-12','4-29')],
+   standings_text='Final 2026 standings. Lindale won the district title.',
+   src_standings=[('MaxPreps',MP+'volleyball/standings/')],checked_standings='Dec 22, 2026',
+   bracket=[('Thu Oct 29','Henderson','W 3-0','Bi-district (sets 25-23, 25-7, 25-11)'),('Tue Nov 3','Caddo Mills','W 3-1','Area (sets 16-25, 25-23, 25-20, 25-18)'),('Thu Nov 5','Aubrey','L 0-3','Regional semifinal (sets 21-25, 13-25, 11-25)')],
+   bracket_text="Lindale played in Region II of the 4A Division 1 bracket as District 15-4A's champion. Aubrey went on to win the region and lost to Decatur in the state semifinals. Decatur beat Salado 3-0 for the 4A Division 1 state title on Nov 19.",
+   checked_bracket='Dec 22, 2026',src_bracket=[('UIL','https://www.uiltexas.org/volleyball/playoff-brackets/4AD1'),('MaxPreps bracket (linked from UIL)','https://www.maxpreps.com/tournament/view.aspx?tournamentid=1276eb59-d8f1-4bee-b345-17dca52fd0b6&amp;ssid=9f2e0dd1-c299-4f3e-8e0e-744d108b6db7&amp;bracketid=aaf5be0e-3f86-4639-b053-d65fb64c8205')],
    rankings=[('MaxPreps Texas 4A','No. 13','Dec 21, 2026'),('MaxPreps Division 1','No. 46','Dec 21, 2026')],
    rank_text='These are MaxPreps computer rankings after the season ended.',src_rank=[('MaxPreps',MP+'volleyball/')],
    players=NOSTATS,src_players=[('MaxPreps',MP+'volleyball/')],
