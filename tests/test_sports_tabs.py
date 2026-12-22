@@ -85,7 +85,7 @@ def test_sport_pages_are_official_info_only(page):
     # Ralph, Dec 21: six sections, each with sources; Dec 22: "hide empty sections. Where we do not have data".
     # So each page shows only the sections it has data for, and its section nav lists exactly those.
     shown = re.findall(r'<section id="(\w+)">', p)
-    assert set(shown) <= {"next", "results", "rankings", "players", "coach", "history"}
+    assert set(shown) <= {"next", "results", "standings", "bracket", "rankings", "players", "coach", "history"}
     nav = re.search(r'<nav aria-label="page sections">(.*?)</nav>', p)
     assert (re.findall(r'href="#(\w+)"', nav.group(1)) if nav else []) == shown
     for sid in shown:
@@ -105,3 +105,17 @@ def test_tab_bar_folds_into_a_menu_without_a_scroll_bar(sport):
     css = re.search(r"nav\.sports\{[^}]*\}", p).group(0)
     assert "overflow-x" not in css and "flex-wrap:wrap" in css
     assert "nav.sports.fold" in p and "scrollWidth" in bar.group(2)
+
+
+def test_standings_and_bracket_show_only_where_data_exists():
+    """Ralph (Dec 22): "Where available show district standings and playoff bracket"."""
+    vb = read("volleyball.html")
+    assert '<section id="standings">' in vb and '<section id="bracket">' in vb
+    assert '<tr class="us"><td data-label="Team">Lindale</td><td data-label="District">12-0</td>' in vb
+    assert vb.count('data-label="Team"') == 7  # every District 15-4A school
+    assert '<section id="standings">' in read("girls-basketball.html")
+    assert '<section id="bracket">' in read("tennis.html")
+    for page in ("boys-basketball.html", "boys-soccer.html", "baseball.html", "softball.html"):
+        p = read(page)
+        assert '<section id="standings">' not in p and '<section id="bracket">' not in p
+    assert '<section id="standings">' not in read("index.html")
