@@ -82,9 +82,17 @@ def test_sport_pages_are_official_info_only(page):
     p = read(page).lower()
     for word in ("predict", "odds", "injur", "win probability", " pick"):
         assert word not in p
-    for sid in ("next", "results", "rankings", "players", "coach", "history"):  # Ralph, Dec 21: the six sections
-        assert p.count(f'id="{sid}"') == 1
-    assert p.count("sources:") >= 5  # each section cites its sources (Results names them in its own note)
+    # Ralph, Dec 21: six sections, each with sources; Dec 22: "hide empty sections. Where we do not have data".
+    # So each page shows only the sections it has data for, and its section nav lists exactly those.
+    shown = re.findall(r'<section id="(\w+)">', p)
+    assert set(shown) <= {"next", "results", "rankings", "players", "coach", "history"}
+    nav = re.search(r'<nav aria-label="page sections">(.*?)</nav>', p)
+    assert (re.findall(r'href="#(\w+)"', nav.group(1)) if nav else []) == shown
+    for sid in shown:
+        sec = p.split(f'<section id="{sid}">', 1)[1].split("</section>", 1)[0]
+        assert "<a href=" in sec  # every shown section cites a source
+    for empty in ("go here once", "no head coach is named", "no official player stats", "as records are found"):
+        assert empty not in p
 
 
 @pytest.mark.parametrize("sport", list(PAGES))
