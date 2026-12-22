@@ -10,7 +10,8 @@ UPDATED='Dec 21, 2026'
 # Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
  ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
- ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html')]
+ ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html'),
+ ('Boys golf','boys-golf.html'),('Girls golf','girls-golf.html')]
 # Tab bar: wraps without script; with script it stays one row and folds into a menu when the tabs don't fit.
 NAV_JS='<script>(function(){var n=document.querySelector("nav.sports"),b=n&&n.querySelector(".more");if(!b)return;function fit(){var o=n.classList.contains("open");n.classList.remove("fold","open");n.classList.add("row");if(n.scrollWidth>n.clientWidth+1){n.classList.remove("row");n.classList.add("fold");if(o)n.classList.add("open")}b.setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")}b.onclick=function(){var o=!n.classList.contains("open");n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};fit();addEventListener("resize",fit);addEventListener("load",fit)})();</script>'
 GYM='Lindale High School Gymnasium'
@@ -230,6 +231,20 @@ TENNIS_NEXT=[
  ('Thu-Fri May 6-7','UIL state tournament, 4A (for regional qualifiers)','Annemarie Tennis Center, San Antonio','Not posted yet'),
 ]
 
+# ---- Golf (District 15-4A in UIL's 2026-27 spring athletics alignment, the same schools as basketball) ----
+# Lindale ISD's boys and girls golf schedules for 2026-27 were empty when checked (Dec 21), so Coming up lists
+# UIL's 2027 golf dates. Girls and boys play their state tournaments on different weeks.
+def golf_next(state):
+    return [
+     ('By Wed Apr 7','District 15-4A tournament','Not posted yet (set by the district)','Not posted yet'),
+     ('Mon-Thu Apr 12-15','Regional tournament (for district qualifiers)','Not posted yet','Not posted yet'),
+     (state,'UIL state tournament, 4A (for regional qualifiers)','Legends Golf Course','Not posted yet'),
+    ]
+GOLF_NOTE='Players and teams qualify through the district tournament in early April, then regionals and state.'
+GOLF_INTRO="Lindale ISD hasn't posted the 2027 tournament schedule yet."
+GOLF_NO_RESULTS="No tournaments yet; results go here as they're posted."
+GOLF_RECORD_NOTE="Postseason dates are UIL's 2027 deadlines and tournament dates; the district sets its own tournament date, and UIL says dates may change. "
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -377,5 +392,17 @@ TEAMS=[
       schedule_url='https://www.lindaleathletics.org/sport/tennis/coed',scores_url=None,
       record_note="Spring dates are UIL's 2027 deadlines and tournament dates; the district sets its own tournament date. The fall result comes from UIL's 2026-27 state team tennis bracket. ",
       other=None),
+ dict(tab='Boys golf',file='boys-golf.html',title='Lindale boys golf',team='Lindale Eagles boys golf team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=GOLF_NOTE,meet=True,
+      district_line='The top teams and individuals at the district tournament move on to regionals.',
+      intro=GOLF_INTRO,results=[],next=golf_next('Mon-Tue May 3-4'),no_results=GOLF_NO_RESULTS,
+      schedule_url='https://www.lindaleathletics.org/sport/golf/boys',scores_url=None,record_note=GOLF_RECORD_NOTE,
+      other=('Girls golf','girls-golf.html')),
+ dict(tab='Girls golf',file='girls-golf.html',title='Lindale girls golf',team='Lindale Lady Eagles girls golf team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=GOLF_NOTE,meet=True,
+      district_line='The top teams and individuals at the district tournament move on to regionals.',
+      intro=GOLF_INTRO,results=[],next=golf_next('Mon-Tue Apr 26-27'),no_results=GOLF_NO_RESULTS,
+      schedule_url='https://www.lindaleathletics.org/sport/golf/girls',scores_url=None,record_note=GOLF_RECORD_NOTE,
+      other=('Boys golf','boys-golf.html')),
 ]
 print(*[page(t) for t in TEAMS])
