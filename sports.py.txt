@@ -293,7 +293,7 @@ XC_MEETS=[
 XC_COMMON=dict(district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,meet=True,
       district_note='The fall season runs from late August to the district meet in mid-October, then regionals and state.',
       district_line='The top teams and individuals at the district meet move on to regionals.',
-      record_text="The fall 2026 season is over. Lindale ISD's schedule lists the meets below without results.",
+      record_text='The fall 2026 season is over. <a href="https://www.lindaleathletics.org/sport/cross%20country/coed">Lindale ISD\'s schedule</a> lists nine meets, from Aug 22 to the regional meet on Oct 26, without results.',
       intro='',results=XC_MEETS,next=[],no_results='',
       no_next="The 2026 season is over. The 2027 schedule goes here when Lindale ISD posts it.",
       schedule_url='https://www.lindaleathletics.org/sport/cross%20country/coed',scores_url=None,
@@ -341,6 +341,27 @@ def page(t):
     dline=t.get('district_line') or ('The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.')
     other_tab,other_file=t['other'] or (None,None)
     other=f' The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.' if other_tab else ''
+    # Ralph (Dec 22): "hide empty sections. Where we do not have data". A section shows only when it has real
+    # content; the page-sections nav lists only the sections shown.
+    players=t.get('players'); players=None if players in (None,NOSTATS,PLAYERS_NONE) else players
+    secs=[
+     ('next','Coming up',bool(t['next']),lambda:f"""<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next'])}
+{srcs(t.get('src_next') or [('Lindale ISD athletics',t['schedule_url'])],'Times are Central. Video and live streams: <a href="'+HUDL_URL+'">Lindale High School on Hudl</a>.')}</section>"""),
+     ('results','Results',any(r[2] for r in results),lambda:f"""<section id="results"><h2>Results</h2>{res}
+<p class="lab">{t['record_note']}{re.sub('^<li>|</li>$','',scores)}</p></section>"""),
+     ('rankings','Rankings',bool(t.get('rankings')),lambda:f"""<section id="rankings"><h2>Rankings</h2>{table(['Ranking','Lindale','As of'],t['rankings'])}{f"<p>{t['rank_text']}</p>" if t.get('rank_text') else ''}
+{srcs(t.get('src_rank') or [('MaxPreps','https://www.maxpreps.com/tx/lindale/lindale-eagles/')])}</section>"""),
+     ('players','Key players',bool(players),lambda:f"""<section id="players"><h2>Key players</h2><p>{players}</p>
+{srcs(t.get('src_players') or [('Lindale ISD athletics',t['schedule_url'])])}</section>"""),
+     ('coach','Coach',bool(t.get('coach')),lambda:f"""<section id="coach"><h2>Coach</h2><p>{t.get('coach')}</p>
+{srcs(t.get('src_coach') or [('Lindale ISD athletics',t['schedule_url'])])}</section>"""),
+     ('history','History',bool(t.get('history') or t.get('history_text')),lambda:f"""<section id="history"><h2>History</h2>{table(['Season','Overall','District','Note'],t['history']) if t.get('history') else ''}{f"<p>{t['history_text']}</p>" if t.get('history_text') else ''}
+{srcs(t.get('src_history') or [('Lindale ISD athletics',t['schedule_url'])])}</section>"""),
+    ]
+    shown=[(i,n,f) for i,n,ok,f in secs if ok]
+    navl=('<nav aria-label="Page sections">'+''.join(f'<a href="#{i}">{n}</a>' for i,n,_ in shown)+'</nav>') if shown else ''
+    body='\n'.join(f() for _,_,f in shown) if shown else ''
+    if not shown and not rec: rec=f'<p>{e(t.get("no_next") or "Nothing is posted for this season yet.")}</p>'
     P=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lindale Eagles sports: {t['tab']}</title>
@@ -382,22 +403,11 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 <header>
 <div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{t['title']} 2026-27</h1>
 <div class="stamp">Updated {UPDATED}</div></div></div>
-<nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#rankings">Rankings</a><a href="#players">Key players</a><a href="#coach">Coach</a><a href="#history">History</a></nav>
+{navl}
 <p>Varsity schedule and results for the {t['team']}, who {'compete' if meet else 'play'} in {t['district']}{f" ({t['district_teams']})" if t['district_teams'] else ''}. {t['district_note']} {dline}{other}</p>
 {rec}
 </header>
-<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next']) if t['next'] else f"<p>{e(t['no_next'])}</p>"}
-{srcs(t.get('src_next') or [('Lindale ISD athletics',t['schedule_url'])],'Times are Central. Video and live streams: <a href="'+HUDL_URL+'">Lindale High School on Hudl</a>.')}</section>
-<section id="results"><h2>Results</h2>{res}
-<p class="lab">{t['record_note']}{re.sub('^<li>|</li>$','',scores)}</p></section>
-<section id="rankings"><h2>Rankings</h2>{table(['Ranking','Lindale','As of'],t['rankings']) if t.get('rankings') else ''}<p>{t.get('rank_text') or (RANK_MEET if meet else RANK_NONE)}</p>
-{srcs(t.get('src_rank') or ([('UIL',UIL_URL)] if meet else [('MaxPreps',t.get('maxpreps') or 'https://www.maxpreps.com/tx/lindale/lindale-eagles/')]))}</section>
-<section id="players"><h2>Key players</h2><p>{t.get('players') or PLAYERS_NONE}</p>
-{srcs(t.get('src_players') or [('Lindale ISD athletics',t['schedule_url'])])}</section>
-<section id="coach"><h2>Coach</h2><p>{t.get('coach') or COACH_NONE}</p>
-{srcs(t.get('src_coach') or [('Lindale ISD athletics',t['schedule_url'])])}</section>
-<section id="history"><h2>History</h2>{table(['Season','Overall','District','Note'],t['history']) if t.get('history') else ''}<p>{t.get('history_text') or HISTORY_NONE}</p>
-{srcs(t.get('src_history') or [('Lindale ISD athletics',t['schedule_url'])])}</section>
+{body}
 </main></body></html>'''
     os.makedirs('static',exist_ok=True); open(f"static/{t['file']}",'w').write(P); return len(P)
 
