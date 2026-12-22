@@ -12,7 +12,7 @@ SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls bas
  ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
  ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html'),
  ('Boys golf','boys-golf.html'),('Girls golf','girls-golf.html'),
- ('Boys powerlifting','boys-powerlifting.html'),('Girls powerlifting','girls-powerlifting.html')]
+ ('Boys powerlifting','boys-powerlifting.html'),('Girls powerlifting','girls-powerlifting.html'),('Volleyball','volleyball.html')]
 # Tab bar: wraps without script; with script it stays one row and folds into a menu when the tabs don't fit.
 NAV_JS='<script>(function(){var n=document.querySelector("nav.sports"),b=n&&n.querySelector(".more");if(!b)return;function fit(){var o=n.classList.contains("open");n.classList.remove("fold","open");n.classList.add("row");if(n.scrollWidth>n.clientWidth+1){n.classList.remove("row");n.classList.add("fold");if(o)n.classList.add("open")}b.setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")}b.onclick=function(){var o=!n.classList.contains("open");n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};fit();addEventListener("resize",fit);addEventListener("load",fit)})();</script>'
 GYM='Lindale High School Gymnasium'
@@ -252,6 +252,28 @@ GOLF_RECORD_NOTE="Postseason dates are UIL's 2027 deadlines and tournament dates
 PL_NO_NEXT="Lindale ISD hasn't posted the 2027 meet schedule yet, and the regional and state meet dates aren't out yet either. Meets go here as they're posted."
 PL_NO_RESULTS="No meets yet; results go here as they're posted."
 
+# ---- Volleyball (girls; District 15-4A, the same schools as basketball) ----
+# The fall 2026 season is over. Dates and home or away: Lindale ISD's schedule. Set scores, the season record and
+# the playoff matches: MaxPreps (checked Dec 21). Lindale ISD lists the matches without scores. The table shows
+# district and playoff matches only; the record line gives the whole season from MaxPreps.
+VB_RESULTS=[
+ ('Tue Sep 8','at Brownsboro (district)','W 3-1',''),
+ ('Fri Sep 11','at Van (district)','W 3-0',''),
+ ('Tue Sep 15','vs Mabank (district)','W 3-0',''),
+ ('Tue Sep 22','at Kemp (district)','W 3-0',''),
+ ('Fri Sep 25','vs Athens (district)','W 3-0',''),
+ ('Tue Sep 29','vs Canton (district)','W 3-0',''),
+ ('Fri Oct 2','vs Brownsboro (district)','W 3-0',''),
+ ('Tue Oct 6','vs Van (district)','W 3-0',''),
+ ('Fri Oct 9','at Mabank (district)','W 3-0',''),
+ ('Fri Oct 16','vs Kemp (district)','W 3-0',''),
+ ('Tue Oct 20','at Athens (district)','W 3-0',''),
+ ('Fri Oct 23','at Canton (district)','W 3-0',''),
+ ('Thu Oct 29','Henderson (playoffs, first round)','W 3-0','Date from MaxPreps\' results; its schedule list shows Oct 30'),
+ ('Tue Nov 3','Caddo Mills (playoffs, second round)','W 3-1','Date from MaxPreps\' results; its schedule list shows Nov 4'),
+ ('Thu Nov 5','Aubrey (playoffs, third round)','L 0-3','Date from MaxPreps\' results; its schedule list shows Nov 7'),
+]
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -266,17 +288,19 @@ def page(t):
     next, no_results, schedule_url, scores_url, record_note, other. Optional meet=True for sports with meets
     instead of games (track and field): the tables say Meet, and the season line comes from intro alone. Optional
     district_line replaces the default sentence after the district's schools. district_teams=None for a sport
-    run outside UIL districts (powerlifting), and next=[] with no_next when nothing is scheduled yet."""
+    run outside UIL districts (powerlifting), and next=[] with no_next when nothing is scheduled yet. Optional
+    record_text replaces the record line when the results table lists only some of the season (volleyball)."""
     meet=t.get('meet',False)
     tabs='<nav class="sports" aria-label="Sports">'+f'<button type="button" class="more" aria-expanded="false">Sports: {t["tab"]}</button>'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'+NAV_JS
     results=t['results']; played=[r for r in results if r[2]]; unposted=len(results)-len(played)
     if results:
-        rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
+        if t.get('record_text'): rec=f'<p>{t["record_text"]}'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
+        else: rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
         res=table(['Date','Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
     else:
         rec=((f'<p>{e(t["intro"])}</p>' if t['intro'] else '') if meet else f'<p>The season starts {e(t["next"][0][0])} ({e(t["next"][0][1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
         res=f'<p>{e(t["no_results"])}</p>'
-    scores=(f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
+    scores=t.get('scores_line') or (f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
             if t['scores_url'] else ('<li>Results: Lindale ISD athletics and local news, checked against each other, once the season starts.</li>' if meet else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>'))
     other_tab,other_file=t['other'] or (None,None)
     other=f' The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.' if other_tab else ''
@@ -425,5 +449,15 @@ TEAMS=[
       intro='',results=[],next=[],no_next=PL_NO_NEXT,no_results=PL_NO_RESULTS,
       schedule_url='https://www.lindaleathletics.org/sport/powerlifting/girls',scores_url=None,record_note='',
       other=('Boys powerlifting','boys-powerlifting.html')),
+ dict(tab='Volleyball',file='volleyball.html',title='Lindale volleyball',team='Lindale Lady Eagles volleyball team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,
+      district_note='The 2026 season ran from August to the playoffs in early November.',
+      record_text='<b>39-6</b> overall and <b>12-0</b> in District 15-4A, first in the district (MaxPreps). The season ended with a 3-0 loss to Aubrey in the third round of the playoffs.',
+      intro='',results=VB_RESULTS,next=[],no_results='',
+      no_next="The 2026 season is over. The 2027 schedule goes here when Lindale ISD posts it.",
+      schedule_url='https://www.lindaleathletics.org/sport/volleyball/girls',scores_url='https://www.maxpreps.com/tx/lindale/lindale-eagles/volleyball/schedule/',
+      scores_line='<li>Scores and the season record: <a href="https://www.maxpreps.com/tx/lindale/lindale-eagles/volleyball/schedule/">MaxPreps</a> (UIL\'s official stats partner). Lindale ISD\'s schedule lists the matches without scores.</li>',
+      record_note="The results table lists district and playoff matches; the record line counts the whole season, tournaments included. Dates and home or away come from Lindale ISD's schedule; set scores come from MaxPreps. ",
+      other=None),
 ]
 print(*[page(t) for t in TEAMS])
