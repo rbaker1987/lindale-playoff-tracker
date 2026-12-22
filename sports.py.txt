@@ -10,7 +10,7 @@ UPDATED='Dec 21, 2026'
 # Sports tabs: keep this list the same as SPORTS in genstatic.py.txt (tests/test_sports_tabs.py checks it).
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
  ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
- ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html')]
+ ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html')]
 GYM='Lindale High School Gymnasium'
 STADIUM='Eagle Stadium, Lindale'
 HUDL_URL='https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school'
@@ -216,6 +216,18 @@ TRACK_NOTE='The season runs from late February to the district meet in early Apr
 TRACK_NO_RESULTS="No meets yet. Lindale ISD hasn't posted its 2027 meet schedule; meets and team results go here as they're posted."
 TRACK_RECORD_NOTE="Postseason dates are UIL's 2027 deadlines and meet dates; the district sets its own meet date, and UIL says state meet times may change. "
 
+# ---- Tennis (one coed team) ----
+# Fall team tennis: District 14-4A in UIL's 2026-27 team tennis alignment. Lindale reached the 4A state semifinals
+# (UIL's 2026-27 state bracket: Canyon Randall 10, Lindale 3, Oct 21; Lindale came in 11-9). Lindale ISD's site
+# lists the fall matches without scores. Spring individual tennis: District 15-4A in UIL's 2026-27 spring
+# athletics alignment; Lindale ISD hasn't posted the spring schedule (checked Dec 21), so Coming up lists UIL's
+# 2027 dates. Team results only, no individual players.
+TENNIS_NEXT=[
+ ('By Sat Apr 10','District 15-4A tournament','Not posted yet (set by the district)','Not posted yet'),
+ ('Apr 16-20','Regional tournament (for district qualifiers)','Not posted yet','Not posted yet'),
+ ('Thu-Fri May 6-7','UIL state tournament, 4A (for regional qualifiers)','Annemarie Tennis Center, San Antonio','Not posted yet'),
+]
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -228,7 +240,8 @@ def table(head,rows,cls=None):
 def page(t):
     """t: one team's page. Keys: tab, file, title, team, district, district_teams, district_note, intro, results,
     next, no_results, schedule_url, scores_url, record_note, other. Optional meet=True for sports with meets
-    instead of games (track and field): the tables say Meet, and the season line comes from intro alone."""
+    instead of games (track and field): the tables say Meet, and the season line comes from intro alone. Optional
+    district_line replaces the default sentence after the district's schools."""
     meet=t.get('meet',False)
     tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'
     results=t['results']; played=[r for r in results if r[2]]; unposted=len(results)-len(played)
@@ -240,7 +253,7 @@ def page(t):
         rec=(f'<p>{e(t["intro"])}</p>' if meet else f'<p>The season starts {e(first[0])} ({e(first[1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
         res=f'<p>{e(t["no_results"])}</p>'
     scores=(f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
-            if t['scores_url'] else ('<li>Results: Lindale ISD athletics and local news, checked against each other, once meets start.</li>' if meet else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>'))
+            if t['scores_url'] else ('<li>Results: Lindale ISD athletics and local news, checked against each other, once the season starts.</li>' if meet else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>'))
     other_tab,other_file=t['other'] or (None,None)
     other=f' The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.' if other_tab else ''
     P=f'''<!DOCTYPE html>
@@ -292,7 +305,7 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 <section id="results"><h2>Results</h2>{res}</section>
 <section id="about"><h2>District and sources</h2>
 <ul>
-<li>{t['district']}: {t['district_teams']}. {'The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.'}</li>
+<li>{t['district']}: {t['district_teams']}. {t.get('district_line') or ('The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.')}</li>
 <li>Schedule, sites and times: <a href="{t['schedule_url']}">Lindale ISD athletics</a>.</li>
 {scores}
 <li>{'Video' if meet else 'Game video'} and live streams: <a href="{HUDL_URL}">Lindale High School on Hudl</a>.</li>
@@ -352,5 +365,15 @@ TEAMS=[
       results=[],next=TRACK_NEXT,no_results=TRACK_NO_RESULTS,
       schedule_url='https://www.lindaleathletics.org/sport/track/girls',scores_url=None,record_note=TRACK_RECORD_NOTE,
       other=('Boys track and field','boys-track.html')),
+ dict(tab='Tennis',file='tennis.html',title='Lindale tennis',team='Lindale Eagles tennis team',
+      district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,meet=True,
+      district_note='Tennis has one Lindale team, boys and girls together. Fall team tennis played in District 14-4A (Athens, Brownsboro, Bullard, Lindale and Van). In the spring, players enter as individuals in boys and girls singles and doubles and mixed doubles.',
+      district_line='The top finishers at the district tournament move on to the regional tournament.',
+      intro="Fall team tennis is over: Lindale reached the UIL 4A state semifinals and lost 10-3 to Canyon Randall on Oct 21 (UIL). Lindale ISD hasn't posted its spring 2027 schedule yet.",
+      results=[],next=TENNIS_NEXT,
+      no_results="No spring results yet; tournaments go here as they're posted. Lindale ISD's site lists the fall team matches without scores.",
+      schedule_url='https://www.lindaleathletics.org/sport/tennis/coed',scores_url=None,
+      record_note="Spring dates are UIL's 2027 deadlines and tournament dates; the district sets its own tournament date. The fall result comes from UIL's 2026-27 state team tennis bracket. ",
+      other=None),
 ]
 print(*[page(t) for t in TEAMS])
