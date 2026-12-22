@@ -23,7 +23,8 @@ PAGES = {"Football": ("index.html", "genstatic.py.txt"),
          "Boys golf": ("boys-golf.html", "sports.py.txt"),
          "Girls golf": ("girls-golf.html", "sports.py.txt"),
          "Boys powerlifting": ("boys-powerlifting.html", "sports.py.txt"),
-         "Girls powerlifting": ("girls-powerlifting.html", "sports.py.txt")}
+         "Girls powerlifting": ("girls-powerlifting.html", "sports.py.txt"),
+         "Volleyball": ("volleyball.html", "sports.py.txt")}
 
 
 def read(name):

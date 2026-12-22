@@ -84,5 +84,6 @@ def test_committed_page_matches_a_fresh_build(capsys):
     assert "PASS girls-golf.html matches the generators" in out
     assert "PASS boys-powerlifting.html matches the generators" in out
     assert "PASS girls-powerlifting.html matches the generators" in out
+    assert "PASS volleyball.html matches the generators" in out
     assert not os.path.exists(os.path.join(ROOT, "static"))
     assert not os.path.exists(os.path.join(ROOT, "odds.json"))
