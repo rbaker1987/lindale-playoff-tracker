@@ -12,7 +12,8 @@ SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls bas
  ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
  ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html'),
  ('Boys golf','boys-golf.html'),('Girls golf','girls-golf.html'),
- ('Boys powerlifting','boys-powerlifting.html'),('Girls powerlifting','girls-powerlifting.html'),('Volleyball','volleyball.html')]
+ ('Boys powerlifting','boys-powerlifting.html'),('Girls powerlifting','girls-powerlifting.html'),('Volleyball','volleyball.html'),
+ ('Boys cross country','boys-cross-country.html'),('Girls cross country','girls-cross-country.html')]
 # Tab bar: wraps without script; with script it stays one row and folds into a menu when the tabs don't fit.
 NAV_JS='<script>(function(){var n=document.querySelector("nav.sports"),b=n&&n.querySelector(".more");if(!b)return;function fit(){var o=n.classList.contains("open");n.classList.remove("fold","open");n.classList.add("row");if(n.scrollWidth>n.clientWidth+1){n.classList.remove("row");n.classList.add("fold");if(o)n.classList.add("open")}b.setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")}b.onclick=function(){var o=!n.classList.contains("open");n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};fit();addEventListener("resize",fit);addEventListener("load",fit)})();</script>'
 GYM='Lindale High School Gymnasium'
@@ -274,6 +275,31 @@ VB_RESULTS=[
  ('Thu Nov 5','Aubrey (playoffs, third round)','L 0-3','Date from MaxPreps\' results; its schedule list shows Nov 7'),
 ]
 
+# ---- Cross country (District 15-4A in UIL's 2026-27 cross country alignment, the same schools as basketball) ----
+# Lindale ISD lists one coed cross country schedule; boys and girls race separately, so each gets a tab with the
+# same meets. The fall 2026 season is over. Lindale ISD's schedule (checked Dec 21) lists the meets without results,
+# and no official team results turned up, so the result column says Not posted.
+XC_MEETS=[
+ ('Sat Aug 22','Tyler Legacy Invitational',None,''),
+ ('Fri Aug 28','Mineola Invitational',None,''),
+ ('Fri Sep 4','Sulphur Springs Invitational',None,''),
+ ('Fri Sep 18','Hallsville Invitational',None,''),
+ ('Thu Sep 24','Canton Invitational',None,''),
+ ('Thu Oct 1','Eustace Invitational',None,''),
+ ('Wed Oct 7','Lindale Larry Wilson Invitational (home)',None,''),
+ ('Tue Oct 13','District 15-4A meet, Canton',None,''),
+ ('Mon Oct 26','Regional meet, UT Arlington Rolling Hills Soccer Complex',None,''),
+]
+XC_COMMON=dict(district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,meet=True,
+      district_note='The fall season runs from late August to the district meet in mid-October, then regionals and state.',
+      district_line='The top teams and individuals at the district meet move on to regionals.',
+      record_text="The fall 2026 season is over. Lindale ISD's schedule lists the meets below without results.",
+      intro='',results=XC_MEETS,next=[],no_results='',
+      no_next="The 2026 season is over. The 2027 schedule goes here when Lindale ISD posts it.",
+      schedule_url='https://www.lindaleathletics.org/sport/cross%20country/coed',scores_url=None,
+      scores_line="<li>Results: Lindale ISD athletics lists the 2026 meets without results; team results go here if they're posted.</li>",
+      record_note="Lindale ISD lists one coed cross country schedule; boys and girls race separately, so each tab shows the same meets. ")
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -296,7 +322,7 @@ def page(t):
     if results:
         if t.get('record_text'): rec=f'<p>{t["record_text"]}'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
         else: rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
-        res=table(['Date','Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
+        res=table(['Date','Meet' if meet else 'Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
     else:
         rec=((f'<p>{e(t["intro"])}</p>' if t['intro'] else '') if meet else f'<p>The season starts {e(t["next"][0][0])} ({e(t["next"][0][1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
         res=f'<p>{e(t["no_results"])}</p>'
@@ -459,5 +485,9 @@ TEAMS=[
       scores_line='<li>Scores and the season record: <a href="https://www.maxpreps.com/tx/lindale/lindale-eagles/volleyball/schedule/">MaxPreps</a> (UIL\'s official stats partner). Lindale ISD\'s schedule lists the matches without scores.</li>',
       record_note="The results table lists district and playoff matches; the record line counts the whole season, tournaments included. Dates and home or away come from Lindale ISD's schedule; set scores come from MaxPreps. ",
       other=None),
+ dict(tab='Boys cross country',file='boys-cross-country.html',title='Lindale boys cross country',team='Lindale Eagles boys cross country team',
+      other=('Girls cross country','girls-cross-country.html'),**XC_COMMON),
+ dict(tab='Girls cross country',file='girls-cross-country.html',title='Lindale girls cross country',team='Lindale Lady Eagles girls cross country team',
+      other=('Boys cross country','boys-cross-country.html'),**XC_COMMON),
 ]
 print(*[page(t) for t in TEAMS])

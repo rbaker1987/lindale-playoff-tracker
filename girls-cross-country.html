@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lindale Eagles sports: Girls cross country</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="theme-color" content="#003399">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Public+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#f5f6f8;--panel:#ffffff;--ink:#0b0d12;--muted:#4a505c;--line:#d8dbe2;--accent:#003399;--loss:#c9781c;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Public Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0b0f;--panel:#14161c;--ink:#f2f4f8;--muted:#a0a6b4;--line:#2a2d36;--accent:#6ea6f5;--loss:#e9a14a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;border-top:10px solid #003399;border-image:linear-gradient(#0b0d12 0 4px,#003399 4px 10px) 10 0 0 0/10px 0 0 0 stretch}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:30px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:2.5rem;line-height:1.05} h2{font-size:1.55rem;margin-bottom:10px} h3{font-size:1.2rem;margin:14px 0 6px}
+p{margin:0 0 8px;max-width:70ch;text-wrap:pretty} section{min-width:0} section[id]{scroll-margin-top:12px}
+.lab{color:var(--muted);font-size:.8rem}
+.brand{display:flex;align-items:center;gap:18px;margin-bottom:6px} .logo{width:104px;height:auto;flex:0 0 auto}
+@media (prefers-color-scheme:dark){.logo{background:#fff;border-radius:14px;padding:8px}}
+.stamp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:8px 0 12px;color:var(--muted);font-size:.8rem}
+nav{display:flex;gap:6px 16px;flex-wrap:wrap;margin:0 0 12px;font-size:.88rem} nav a{color:var(--accent);text-decoration:none;font-weight:600} nav a:hover{text-decoration:underline}
+nav.sports{flex-wrap:wrap;gap:2px;margin:-12px 0 -14px;border-bottom:2px solid var(--line)} nav.sports.row{flex-wrap:nowrap;overflow:hidden} nav.sports .more{display:none;align-items:center;gap:8px;font:600 1.15rem var(--display);letter-spacing:.02em;color:var(--accent);background:none;border:0;padding:6px 14px 8px;cursor:pointer} nav.sports .more::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s} nav.sports.fold{display:block} nav.sports.fold .more{display:inline-flex} nav.sports.fold a{display:none} nav.sports.fold.open{padding-bottom:6px} nav.sports.fold.open a{display:block;margin:0;border-bottom:0;border-left:3px solid transparent;padding:5px 14px} nav.sports.fold.open a[aria-current]{border-left-color:var(--accent)} nav.sports.open .more::after{transform:translateY(2px) rotate(-135deg)} nav.sports a{flex:0 0 auto;padding:6px 14px 8px;margin-bottom:-2px;border-bottom:3px solid transparent;font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;color:var(--muted)} nav.sports a:hover{color:var(--ink);text-decoration:none} nav.sports a[aria-current]{color:var(--accent);border-bottom-color:var(--accent)}
+.wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}
+th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+th{color:var(--muted);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0} tr.win td:nth-child(3){color:var(--accent);font-weight:600} tr.loss td:nth-child(3){color:var(--loss);font-weight:600}
+td:last-child{color:var(--muted)} ul{margin:0;padding-left:1.1em} li{margin:3px 0}
+@media (max-width:640px){
+main{padding:20px 14px 40px;gap:24px} h1{font-size:1.7rem} .logo{width:68px} .brand{gap:12px}
+.stack table,.stack tbody{display:block;width:100%} .stack thead{display:none}
+.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 12px;border-bottom:1px solid var(--line)} .stack tbody tr:last-child{border-bottom:0}
+.stack td{display:block;border:0;padding:0;min-width:0} .stack td:empty{display:none}
+.stack td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;font-weight:400}
+}
+@media print{nav{display:none} body{background:#fff;font-size:11px} main{padding:0;gap:16px;max-width:none} tr{break-inside:avoid}}
+</style></head><body><main>
+<nav class="sports" aria-label="Sports"><button type="button" class="more" aria-expanded="false">Sports: Girls cross country</button><a href="./">Football</a><a href="boys-basketball.html">Boys basketball</a><a href="girls-basketball.html">Girls basketball</a><a href="boys-soccer.html">Boys soccer</a><a href="girls-soccer.html">Girls soccer</a><a href="baseball.html">Baseball</a><a href="softball.html">Softball</a><a href="boys-track.html">Boys track and field</a><a href="girls-track.html">Girls track and field</a><a href="tennis.html">Tennis</a><a href="boys-golf.html">Boys golf</a><a href="girls-golf.html">Girls golf</a><a href="boys-powerlifting.html">Boys powerlifting</a><a href="girls-powerlifting.html">Girls powerlifting</a><a href="volleyball.html">Volleyball</a><a href="boys-cross-country.html">Boys cross country</a><a href="girls-cross-country.html" aria-current="page">Girls cross country</a></nav><script>(function(){var n=document.querySelector("nav.sports"),b=n&&n.querySelector(".more");if(!b)return;function fit(){var o=n.classList.contains("open");n.classList.remove("fold","open");n.classList.add("row");if(n.scrollWidth>n.clientWidth+1){n.classList.remove("row");n.classList.add("fold");if(o)n.classList.add("open")}b.setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")}b.onclick=function(){var o=!n.classList.contains("open");n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};fit();addEventListener("resize",fit);addEventListener("load",fit)})();</script>
+<header>
+<div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>Lindale girls cross country 2026-27</h1>
+<div class="stamp">Updated Dec 21, 2026</div></div></div>
+<nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#about">District and sources</a></nav>
+<p>Varsity schedule and results for the Lindale Lady Eagles girls cross country team, who compete in District 15-4A (Athens, Brownsboro, Canton, Kemp, Lindale, Mabank and Van). The fall season runs from late August to the district meet in mid-October, then regionals and state. The <a href="boys-cross-country.html">boys cross country</a> tab has the other team.</p>
+<p>The fall 2026 season is over. Lindale ISD's schedule lists the meets below without results.</p>
+</header>
+<section id="next"><h2>Coming up</h2><p>The 2026 season is over. The 2027 schedule goes here when Lindale ISD posts it.</p></section>
+<section id="results"><h2>Results</h2><div class="wrap stack"><table><thead><tr><th>Date</th><th>Meet</th><th>Result</th><th>Note</th></tr></thead><tbody><tr><td data-label="Date">Sat Aug 22</td><td data-label="Meet">Tyler Legacy Invitational</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Fri Aug 28</td><td data-label="Meet">Mineola Invitational</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Fri Sep 4</td><td data-label="Meet">Sulphur Springs Invitational</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Fri Sep 18</td><td data-label="Meet">Hallsville Invitational</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Thu Sep 24</td><td data-label="Meet">Canton Invitational</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Thu Oct 1</td><td data-label="Meet">Eustace Invitational</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Wed Oct 7</td><td data-label="Meet">Lindale Larry Wilson Invitational (home)</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Tue Oct 13</td><td data-label="Meet">District 15-4A meet, Canton</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr><tr><td data-label="Date">Mon Oct 26</td><td data-label="Meet">Regional meet, UT Arlington Rolling Hills Soccer Complex</td><td data-label="Result">Not posted</td><td data-label="Note"></td></tr></tbody></table></div></section>
+<section id="about"><h2>District and sources</h2>
+<ul>
+<li>District 15-4A: Athens, Brownsboro, Canton, Kemp, Lindale, Mabank and Van. The top teams and individuals at the district meet move on to regionals.</li>
+<li>Schedule, sites and times: <a href="https://www.lindaleathletics.org/sport/cross%20country/coed">Lindale ISD athletics</a>.</li>
+<li>Results: Lindale ISD athletics lists the 2026 meets without results; team results go here if they're posted.</li>
+<li>Video and live streams: <a href="https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school">Lindale High School on Hudl</a>.</li>
+</ul>
+<p class="lab">Lindale ISD lists one coed cross country schedule; boys and girls race separately, so each tab shows the same meets. Times are Central.</p>
+</section>
+</main></body></html>
