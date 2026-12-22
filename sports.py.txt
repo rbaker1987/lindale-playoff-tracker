@@ -11,6 +11,8 @@ UPDATED='Dec 21, 2026'
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
  ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
  ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html')]
+# Tab bar: wraps without script; with script it stays one row and folds into a menu when the tabs don't fit.
+NAV_JS='<script>(function(){var n=document.querySelector("nav.sports"),b=n&&n.querySelector(".more");if(!b)return;function fit(){var o=n.classList.contains("open");n.classList.remove("fold","open");n.classList.add("row");if(n.scrollWidth>n.clientWidth+1){n.classList.remove("row");n.classList.add("fold");if(o)n.classList.add("open")}b.setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")}b.onclick=function(){var o=!n.classList.contains("open");n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};fit();addEventListener("resize",fit);addEventListener("load",fit)})();</script>'
 GYM='Lindale High School Gymnasium'
 STADIUM='Eagle Stadium, Lindale'
 HUDL_URL='https://fan.hudl.com/usa/tx/lindale/organization/7681/lindale-high-school'
@@ -243,7 +245,7 @@ def page(t):
     instead of games (track and field): the tables say Meet, and the season line comes from intro alone. Optional
     district_line replaces the default sentence after the district's schools."""
     meet=t.get('meet',False)
-    tabs='<nav class="sports" aria-label="Sports">'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'
+    tabs='<nav class="sports" aria-label="Sports">'+f'<button type="button" class="more" aria-expanded="false">Sports: {t["tab"]}</button>'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'+NAV_JS
     results=t['results']; played=[r for r in results if r[2]]; unposted=len(results)-len(played)
     if results:
         rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
@@ -277,7 +279,7 @@ p{{margin:0 0 8px;max-width:70ch;text-wrap:pretty}} section{{min-width:0}} secti
 @media (prefers-color-scheme:dark){{.logo{{background:#fff;border-radius:14px;padding:8px}}}}
 .stamp{{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:8px 0 12px;color:var(--muted);font-size:.8rem}}
 nav{{display:flex;gap:6px 16px;flex-wrap:wrap;margin:0 0 12px;font-size:.88rem}} nav a{{color:var(--accent);text-decoration:none;font-weight:600}} nav a:hover{{text-decoration:underline}}
-nav.sports{{flex-wrap:nowrap;overflow-x:auto;gap:2px;margin:-12px 0 -14px;border-bottom:2px solid var(--line)}} nav.sports a{{flex:0 0 auto;padding:6px 14px 8px;margin-bottom:-2px;border-bottom:3px solid transparent;font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;color:var(--muted)}} nav.sports a:hover{{color:var(--ink);text-decoration:none}} nav.sports a[aria-current]{{color:var(--accent);border-bottom-color:var(--accent)}}
+nav.sports{{flex-wrap:wrap;gap:2px;margin:-12px 0 -14px;border-bottom:2px solid var(--line)}} nav.sports.row{{flex-wrap:nowrap;overflow:hidden}} nav.sports .more{{display:none;align-items:center;gap:8px;font:600 1.15rem var(--display);letter-spacing:.02em;color:var(--accent);background:none;border:0;padding:6px 14px 8px;cursor:pointer}} nav.sports .more::after{{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}} nav.sports.fold{{display:block}} nav.sports.fold .more{{display:inline-flex}} nav.sports.fold a{{display:none}} nav.sports.fold.open{{padding-bottom:6px}} nav.sports.fold.open a{{display:block;margin:0;border-bottom:0;border-left:3px solid transparent;padding:5px 14px}} nav.sports.fold.open a[aria-current]{{border-left-color:var(--accent)}} nav.sports.open .more::after{{transform:translateY(2px) rotate(-135deg)}} nav.sports a{{flex:0 0 auto;padding:6px 14px 8px;margin-bottom:-2px;border-bottom:3px solid transparent;font-family:var(--display);font-size:1.15rem;letter-spacing:.02em;color:var(--muted)}} nav.sports a:hover{{color:var(--ink);text-decoration:none}} nav.sports a[aria-current]{{color:var(--accent);border-bottom-color:var(--accent)}}
 .wrap{{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}}
 table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.88rem}}
 th,td{{text-align:left;padding:7px 11px;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}}
