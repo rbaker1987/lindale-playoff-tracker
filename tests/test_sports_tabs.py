@@ -82,8 +82,9 @@ def test_sport_pages_are_official_info_only(page):
     p = read(page).lower()
     for word in ("predict", "odds", "injur", "win probability", " pick"):
         assert word not in p
-    for sid in ("next", "results", "about"):
-        assert f'id="{sid}"' in p
+    for sid in ("next", "results", "rankings", "players", "coach", "history"):  # Ralph, Dec 21: the six sections
+        assert p.count(f'id="{sid}"') == 1
+    assert p.count("sources:") >= 5  # each section cites its sources (Results names them in its own note)
 
 
 @pytest.mark.parametrize("sport", list(PAGES))

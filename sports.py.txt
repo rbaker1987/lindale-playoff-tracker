@@ -3,7 +3,7 @@
 # Official info only, Lindale only: schedules from Lindale ISD's athletics site, scores from MaxPreps (UIL's
 # official stats partner) cross-checked against other reports. No predictions, odds, picks or injury notes.
 # Refresh runs edit the data below, then rebuild with: python3 tools/check_build.py --write
-import html, os
+import html, os, re
 e=lambda v:'' if v is None else html.escape(str(v))
 
 UPDATED='Dec 21, 2026'
@@ -300,6 +300,16 @@ XC_COMMON=dict(district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,meet=True,
       scores_line="<li>Results: Lindale ISD athletics lists the 2026 meets without results; team results go here if they're posted.</li>",
       record_note="Lindale ISD lists one coed cross country schedule; boys and girls race separately, so each tab shows the same meets. ")
 
+UIL_URL='https://www.uiltexas.org/'
+RANK_NONE="No poll or official ranking has listed Lindale for this season yet; rankings go here once one does."
+RANK_MEET="There's no official ranking in this sport: district, regional and state meet results decide who advances."
+PLAYERS_NONE="No official player stats are posted for this season yet; key players go here once they are."
+COACH_NONE="No head coach is named in the sources checked yet."
+HISTORY_NONE="More of the program's history goes here as records are found."
+def srcs(pairs,extra=''):
+    """A section's Sources line: (name, url) pairs, then any extra sentence."""
+    return '<p class="lab">Sources: '+', '.join(f'<a href="{u}">{e(n)}</a>' for n,u in pairs)+f' (checked {UPDATED}).'+(f' {extra}' if extra else '')+'</p>'
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -328,6 +338,7 @@ def page(t):
         res=f'<p>{e(t["no_results"])}</p>'
     scores=t.get('scores_line') or (f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
             if t['scores_url'] else ('<li>Results: Lindale ISD athletics and local news, checked against each other, once the season starts.</li>' if meet else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>'))
+    dline=t.get('district_line') or ('The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.')
     other_tab,other_file=t['other'] or (None,None)
     other=f' The <a href="{other_file}">{other_tab.lower()}</a> tab has the other team.' if other_tab else ''
     P=f'''<!DOCTYPE html>
@@ -371,21 +382,22 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 <header>
 <div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{t['title']} 2026-27</h1>
 <div class="stamp">Updated {UPDATED}</div></div></div>
-<nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#about">District and sources</a></nav>
-<p>Varsity schedule and results for the {t['team']}, who {'compete' if meet else 'play'} in {t['district']}{f" ({t['district_teams']})" if t['district_teams'] else ''}. {t['district_note']}{other}</p>
+<nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#rankings">Rankings</a><a href="#players">Key players</a><a href="#coach">Coach</a><a href="#history">History</a></nav>
+<p>Varsity schedule and results for the {t['team']}, who {'compete' if meet else 'play'} in {t['district']}{f" ({t['district_teams']})" if t['district_teams'] else ''}. {t['district_note']} {dline}{other}</p>
 {rec}
 </header>
-<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next']) if t['next'] else f"<p>{e(t['no_next'])}</p>"}</section>
-<section id="results"><h2>Results</h2>{res}</section>
-<section id="about"><h2>District and sources</h2>
-<ul>
-<li>{t['district'][:1].upper()+t['district'][1:]}{': '+t['district_teams']+'.' if t['district_teams'] else ':'} {t.get('district_line') or ('The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.')}</li>
-<li>Schedule, sites and times: <a href="{t['schedule_url']}">Lindale ISD athletics</a>.</li>
-{scores}
-<li>{'Video' if meet else 'Game video'} and live streams: <a href="{HUDL_URL}">Lindale High School on Hudl</a>.</li>
-</ul>
-<p class="lab">{t['record_note']}Times are Central.</p>
-</section>
+<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next']) if t['next'] else f"<p>{e(t['no_next'])}</p>"}
+{srcs(t.get('src_next') or [('Lindale ISD athletics',t['schedule_url'])],'Times are Central. Video and live streams: <a href="'+HUDL_URL+'">Lindale High School on Hudl</a>.')}</section>
+<section id="results"><h2>Results</h2>{res}
+<p class="lab">{t['record_note']}{re.sub('^<li>|</li>$','',scores)}</p></section>
+<section id="rankings"><h2>Rankings</h2>{table(['Ranking','Lindale','As of'],t['rankings']) if t.get('rankings') else ''}<p>{t.get('rank_text') or (RANK_MEET if meet else RANK_NONE)}</p>
+{srcs(t.get('src_rank') or ([('UIL',UIL_URL)] if meet else [('MaxPreps',t.get('maxpreps') or 'https://www.maxpreps.com/tx/lindale/lindale-eagles/')]))}</section>
+<section id="players"><h2>Key players</h2><p>{t.get('players') or PLAYERS_NONE}</p>
+{srcs(t.get('src_players') or [('Lindale ISD athletics',t['schedule_url'])])}</section>
+<section id="coach"><h2>Coach</h2><p>{t.get('coach') or COACH_NONE}</p>
+{srcs(t.get('src_coach') or [('Lindale ISD athletics',t['schedule_url'])])}</section>
+<section id="history"><h2>History</h2>{table(['Season','Overall','District','Note'],t['history']) if t.get('history') else ''}<p>{t.get('history_text') or HISTORY_NONE}</p>
+{srcs(t.get('src_history') or [('Lindale ISD athletics',t['schedule_url'])])}</section>
 </main></body></html>'''
     os.makedirs('static',exist_ok=True); open(f"static/{t['file']}",'w').write(P); return len(P)
 
@@ -490,4 +502,75 @@ TEAMS=[
  dict(tab='Girls cross country',file='girls-cross-country.html',title='Lindale girls cross country',team='Lindale Lady Eagles girls cross country team',
       other=('Boys cross country','boys-cross-country.html'),**XC_COMMON),
 ]
+
+# ---- The six sections' extra content (Ralph, Dec 21: every sport gets upcoming games, previous results, rankings,
+# key players, coach info and historical notes, each with sources; kept light and the same on every tab until a
+# sport gets its own attention). Rankings are published ones only, never our own. MaxPreps season records are
+# listed by school year, so "2025-26" for a spring sport is the spring 2026 season.
+MP='https://www.maxpreps.com/tx/lindale/lindale-eagles/'
+UIL_TF='https://www.uiltexas.org/track-field'; UIL_TEN='https://www.uiltexas.org/tennis'; UIL_GOLF='https://www.uiltexas.org/golf'
+NOSTATS="MaxPreps shows no player stats entered for this season, and no other official stats are posted yet; key players go here once they are."
+def hist(*rows): return [(a,b,c,d) for a,b,c,d in rows]
+EXTRA={
+ 'Boys basketball':dict(
+   rankings=[('MaxPreps Texas','No. 1169','Dec 21, 2026'),('MaxPreps Texas 4A','No. 161','Dec 21, 2026')],
+   rank_text='These are MaxPreps computer rankings.',
+   src_rank=[('MaxPreps',MP+'basketball/')],players=NOSTATS,src_players=[('MaxPreps',MP+'basketball/')],
+   coach='Stan Short is the head coach.',src_coach=[('MaxPreps',MP+'basketball/')],
+   history=hist(('2025-26','26-10','8-4',''),('2024-25','12-19','4-8',''),('2023-24','10-18','3-10',''),('2022-23','22-11','8-4',''),('2021-22','21-12','8-3','')),
+   history_text='The last five seasons. MaxPreps lists Lindale\'s season records back to 2005-06.',src_history=[('MaxPreps',MP+'basketball/history')]),
+ 'Girls basketball':dict(
+   rankings=[('MaxPreps Texas','No. 108','Dec 21, 2026 (checked)')],
+   rank_text='This is a MaxPreps computer ranking.',
+   src_rank=[('MaxPreps',MP+'basketball/girls/schedule/')],players=NOSTATS,src_players=[('MaxPreps',MP+'basketball/girls/')],
+   coach='Daniel Devisscher is the head coach.',src_coach=[('Tyler Morning Telegraph','https://tylerpaper.com/'),('MaxPreps',MP+'basketball/girls/')],
+   history=hist(('2025-26','22-13','10-2','2nd in district'),('2024-25','18-16','7-5',''),('2023-24','20-13','6-6',''),('2022-23','14-18','4-8',''),('2021-22','20-12','11-1','')),
+   history_text='The last five seasons. MaxPreps lists Lindale\'s season records back to 2007-08.',src_history=[('MaxPreps',MP+'basketball/girls/history')]),
+ 'Boys soccer':dict(
+   src_rank=[('MaxPreps',MP+'soccer/winter/')],players=PLAYERS_NONE,src_players=[('MaxPreps',MP+'soccer/winter/')],
+   coach='Hector Arzola is the head coach, with Carter Halbert as assistant.',src_coach=[('MaxPreps',MP+'soccer/winter/staff/')],
+   history=hist(('2025-26','11-13','10-6',''),('2024-25','15-8','12-3',''),('2023-24','18-9','12-4',''),('2022-23','19-6-2','14-2','')),
+   history_text='The last four seasons on MaxPreps.',src_history=[('MaxPreps',MP+'soccer/winter/history')]),
+ 'Girls soccer':dict(src_rank=[('MaxPreps',MP)]),
+ 'Baseball':dict(
+   src_rank=[('MaxPreps',MP+'baseball/')],
+   coach='Rich Sanguinetti was the head coach for each of the last five seasons; MaxPreps lists no 2026-27 coach yet.',src_coach=[('MaxPreps',MP+'baseball/history')],
+   history=hist(('2025-26','27-10-1','12-0','1st in district'),('2024-25','25-10-1','9-3',''),('2023-24','22-6-2','10-0',''),('2022-23','18-6-1','9-1',''),('2021-22','5-6-1','3-5','')),
+   history_text='The last five seasons (spring 2022 to spring 2026).',src_history=[('MaxPreps',MP+'baseball/history')]),
+ 'Softball':dict(
+   rankings=[('MaxPreps Texas, 2025-26 season','No. 77','Final for spring 2026')],
+   rank_text='Last season\'s MaxPreps computer ranking; this season\'s goes here once games start.',src_rank=[('MaxPreps',MP+'softball/')],
+   src_coach=[('MaxPreps',MP+'softball/')],
+   history=hist(('2025-26','30-6','9-3','2nd in district'),('2024-25','17-11-1','8-4',''),('2023-24','15-15-1','6-2',''),('2022-23','13-20-1','3-5',''),('2021-22','16-14','6-4','')),
+   history_text='The last five seasons (spring 2022 to spring 2026).',src_history=[('MaxPreps',MP+'softball/history')]),
+ 'Boys track and field':dict(
+   src_next=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/track/boys'),('UIL',UIL_TF)],src_rank=[('UIL',UIL_TF)],
+   src_coach=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/track/boys'),('MaxPreps',MP+'track-field/')],
+   history_text='Spring 2026: Lindale won the District 15-4A boys title with 207 points, ahead of Brownsboro\'s 94, one of Lindale\'s district titles in all four divisions (varsity and JV, boys and girls).',
+   src_history=[('Lindale ISD athletics','https://lindaleathletics.org/news/113541'),('Tyler Morning Telegraph','https://tylerpaper.com/2026/04/10/district-15-4a-track-and-field')]),
+ 'Girls track and field':dict(
+   src_next=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/track/girls'),('UIL',UIL_TF)],src_rank=[('UIL',UIL_TF)],
+   src_coach=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/track/girls'),('MaxPreps',MP+'track-field/')],
+   history_text='Spring 2026: Lindale won the District 15-4A girls title with 249 points, ahead of Mabank\'s 103, one of Lindale\'s district titles in all four divisions (varsity and JV, boys and girls).',
+   src_history=[('Lindale ISD athletics','https://lindaleathletics.org/news/113541'),('Tyler Morning Telegraph','https://tylerpaper.com/2026/04/10/district-15-4a-track-and-field')]),
+ 'Tennis':dict(
+   src_next=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/tennis/coed'),('UIL',UIL_TEN)],src_rank=[('UIL',UIL_TEN)],
+   src_coach=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/tennis/coed'),('MaxPreps',MP+'tennis/')],
+   history_text='Lindale reached the UIL 4A team tennis state tournament in fall 2022, its first state trip since the team tennis playoff format began, and lost 11-1 to Canyon Randall in the semifinal. It reached state again in fall 2026 and lost 10-3 to Canyon Randall in the semifinal.',
+   src_history=[('Tyler Morning Telegraph, Oct 25, 2022','https://tylerpaper.com/?p=212203'),('Tyler Morning Telegraph, Oct 26, 2022','https://tylerpaper.com/?p=210073'),('UIL state team tennis bracket','https://www.uiltexas.org/team-tennis/state/brackets')]),
+ 'Boys golf':dict(src_next=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/golf/boys'),('UIL',UIL_GOLF)],src_rank=[('UIL',UIL_GOLF)]),
+ 'Girls golf':dict(src_next=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/golf/girls'),('UIL',UIL_GOLF)],src_rank=[('UIL',UIL_GOLF)]),
+ 'Boys powerlifting':dict(rank_text="There's no official ranking in this sport: THSPA regional and state meet results decide who advances.",src_rank=[('THSPA','https://thspa.us/')]),
+ 'Girls powerlifting':dict(rank_text="There's no official ranking in this sport: THSWPA regional and state meet results decide who advances.",src_rank=[('THSWPA','https://thswpa.com/')]),
+ 'Volleyball':dict(
+   rankings=[('MaxPreps Texas 4A','No. 13','Dec 21, 2026'),('MaxPreps Division 1','No. 46','Dec 21, 2026')],
+   rank_text='These are MaxPreps computer rankings after the season ended.',src_rank=[('MaxPreps',MP+'volleyball/')],
+   players=NOSTATS,src_players=[('MaxPreps',MP+'volleyball/')],
+   coach='MaxPreps lists A. Carpenter as head coach for 2026-27. Jessica Dimsdle coached the four seasons before.',src_coach=[('MaxPreps',MP+'volleyball/'),('MaxPreps history',MP+'volleyball/history')],
+   history=hist(('2025-26','33-15','8-4',''),('2024-25','37-9','12-0',''),('2023-24','36-9','11-1','District 16-4A'),('2022-23','19-20','7-5','District 16-4A')),
+   history_text='The four seasons before 2026 (the 2026 season is under Results).',src_history=[('MaxPreps',MP+'volleyball/history')]),
+ 'Boys cross country':dict(src_rank=[('UIL','https://www.uiltexas.org/cross-country')],src_coach=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/cross%20country/coed'),('MaxPreps',MP+'cross-country/')]),
+ 'Girls cross country':dict(src_rank=[('UIL','https://www.uiltexas.org/cross-country')],src_coach=[('Lindale ISD athletics','https://www.lindaleathletics.org/sport/cross%20country/coed'),('MaxPreps',MP+'cross-country/')]),
+}
+for t in TEAMS: t.update(EXTRA.get(t['tab'],{}))
 print(*[page(t) for t in TEAMS])
