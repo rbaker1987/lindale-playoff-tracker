@@ -33,7 +33,8 @@ SCRIPTS = (("gen.py.txt", "gen.py"), ("genstatic.py.txt", "genstatic.py"), ("spo
 # pages the scripts write to static/, each checked against the committed copy in the repo root
 PAGES = ("index.html", "boys-basketball.html", "girls-basketball.html", "boys-soccer.html", "girls-soccer.html", "baseball.html", "softball.html",
          "boys-track.html", "girls-track.html", "tennis.html",
-         "boys-golf.html", "girls-golf.html")
+         "boys-golf.html", "girls-golf.html",
+         "boys-powerlifting.html", "girls-powerlifting.html")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 # end tags HTML lets you leave out; closing a parent closes these too
 OPTIONAL_END = {"p", "li", "td", "th", "tr", "thead", "tbody", "option", "dt", "dd"}
