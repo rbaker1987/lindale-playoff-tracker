@@ -447,7 +447,8 @@ _out=lin is None  # Lindale knocked out: no bold Lindale rows, no note about bol
 # Ralph's rule (Dec 21): boys and girls teams get separate tabs, boys first.
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
  ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
- ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html')]
+ ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html'),
+ ('Boys golf','boys-golf.html'),('Girls golf','girls-golf.html')]
 # Tab bar: wraps without script; with script it stays one row and folds into a menu when the tabs don't fit.
 NAV_JS='<script>(function(){var n=document.querySelector("nav.sports"),b=n&&n.querySelector(".more");if(!b)return;function fit(){var o=n.classList.contains("open");n.classList.remove("fold","open");n.classList.add("row");if(n.scrollWidth>n.clientWidth+1){n.classList.remove("row");n.classList.add("fold");if(o)n.classList.add("open")}b.setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")}b.onclick=function(){var o=!n.classList.contains("open");n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};fit();addEventListener("resize",fit);addEventListener("load",fit)})();</script>'
 _tabs='<nav class="sports" aria-label="Sports"><button type="button" class="more" aria-expanded="false">Sports: Football</button>'+''.join(f'<a href="{h}"'+(' aria-current="page"' if t=='Football' else '')+f'>{t}</a>' for t,h in SPORTS)+'</nav>'+NAV_JS+'\n'
