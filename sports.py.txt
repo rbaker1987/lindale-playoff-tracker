@@ -11,7 +11,8 @@ UPDATED='Dec 21, 2026'
 SPORTS=[('Football','./'),('Boys basketball','boys-basketball.html'),('Girls basketball','girls-basketball.html'),
  ('Boys soccer','boys-soccer.html'),('Girls soccer','girls-soccer.html'),('Baseball','baseball.html'),('Softball','softball.html'),
  ('Boys track and field','boys-track.html'),('Girls track and field','girls-track.html'),('Tennis','tennis.html'),
- ('Boys golf','boys-golf.html'),('Girls golf','girls-golf.html')]
+ ('Boys golf','boys-golf.html'),('Girls golf','girls-golf.html'),
+ ('Boys powerlifting','boys-powerlifting.html'),('Girls powerlifting','girls-powerlifting.html')]
 # Tab bar: wraps without script; with script it stays one row and folds into a menu when the tabs don't fit.
 NAV_JS='<script>(function(){var n=document.querySelector("nav.sports"),b=n&&n.querySelector(".more");if(!b)return;function fit(){var o=n.classList.contains("open");n.classList.remove("fold","open");n.classList.add("row");if(n.scrollWidth>n.clientWidth+1){n.classList.remove("row");n.classList.add("fold");if(o)n.classList.add("open")}b.setAttribute("aria-expanded",n.classList.contains("open")?"true":"false")}b.onclick=function(){var o=!n.classList.contains("open");n.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")};fit();addEventListener("resize",fit);addEventListener("load",fit)})();</script>'
 GYM='Lindale High School Gymnasium'
@@ -245,6 +246,12 @@ GOLF_INTRO="Lindale ISD hasn't posted the 2027 tournament schedule yet."
 GOLF_NO_RESULTS="No tournaments yet; results go here as they're posted."
 GOLF_RECORD_NOTE="Postseason dates are UIL's 2027 deadlines and tournament dates; the district sets its own tournament date, and UIL says dates may change. "
 
+# ---- Powerlifting (outside UIL: boys in THSPA, girls in THSWPA) ----
+# Lindale ISD's boys and girls powerlifting schedules for 2026-27 were empty when checked (Dec 21), and neither
+# association had posted 2027 regional or state meet dates, so nothing is listed under Coming up yet.
+PL_NO_NEXT="Lindale ISD hasn't posted the 2027 meet schedule yet, and the regional and state meet dates aren't out yet either. Meets go here as they're posted."
+PL_NO_RESULTS="No meets yet; results go here as they're posted."
+
 def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
@@ -258,7 +265,8 @@ def page(t):
     """t: one team's page. Keys: tab, file, title, team, district, district_teams, district_note, intro, results,
     next, no_results, schedule_url, scores_url, record_note, other. Optional meet=True for sports with meets
     instead of games (track and field): the tables say Meet, and the season line comes from intro alone. Optional
-    district_line replaces the default sentence after the district's schools."""
+    district_line replaces the default sentence after the district's schools. district_teams=None for a sport
+    run outside UIL districts (powerlifting), and next=[] with no_next when nothing is scheduled yet."""
     meet=t.get('meet',False)
     tabs='<nav class="sports" aria-label="Sports">'+f'<button type="button" class="more" aria-expanded="false">Sports: {t["tab"]}</button>'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'+NAV_JS
     results=t['results']; played=[r for r in results if r[2]]; unposted=len(results)-len(played)
@@ -266,8 +274,7 @@ def page(t):
         rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
         res=table(['Date','Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
     else:
-        first=t['next'][0]
-        rec=(f'<p>{e(t["intro"])}</p>' if meet else f'<p>The season starts {e(first[0])} ({e(first[1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
+        rec=((f'<p>{e(t["intro"])}</p>' if t['intro'] else '') if meet else f'<p>The season starts {e(t["next"][0][0])} ({e(t["next"][0][1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
         res=f'<p>{e(t["no_results"])}</p>'
     scores=(f'<li>Scores: <a href="{t["scores_url"]}">MaxPreps</a> (UIL\'s official stats partner), checked against the Tyler Morning Telegraph, Dallas Morning News, On3, SBLive and Lindale\'s Hudl pages. Notes in the results table say where sources differ.</li>'
             if t['scores_url'] else ('<li>Results: Lindale ISD athletics and local news, checked against each other, once the season starts.</li>' if meet else '<li>Scores: MaxPreps (UIL\'s official stats partner) and local news, checked against each other, once games start.</li>'))
@@ -315,14 +322,14 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 <div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{t['title']} 2026-27</h1>
 <div class="stamp">Updated {UPDATED}</div></div></div>
 <nav aria-label="Page sections"><a href="#next">Coming up</a><a href="#results">Results</a><a href="#about">District and sources</a></nav>
-<p>Varsity schedule and results for the {t['team']}, who {'compete' if meet else 'play'} in {t['district']} ({t['district_teams']}). {t['district_note']}{other}</p>
+<p>Varsity schedule and results for the {t['team']}, who {'compete' if meet else 'play'} in {t['district']}{f" ({t['district_teams']})" if t['district_teams'] else ''}. {t['district_note']}{other}</p>
 {rec}
 </header>
-<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next'])}</section>
+<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next']) if t['next'] else f"<p>{e(t['no_next'])}</p>"}</section>
 <section id="results"><h2>Results</h2>{res}</section>
 <section id="about"><h2>District and sources</h2>
 <ul>
-<li>{t['district']}: {t['district_teams']}. {t.get('district_line') or ('The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.')}</li>
+<li>{t['district'][:1].upper()+t['district'][1:]}{': '+t['district_teams']+'.' if t['district_teams'] else ':'} {t.get('district_line') or ('The top finishers at the district meet move on to the area meet.' if meet else 'Each team plays the others twice.')}</li>
 <li>Schedule, sites and times: <a href="{t['schedule_url']}">Lindale ISD athletics</a>.</li>
 {scores}
 <li>{'Video' if meet else 'Game video'} and live streams: <a href="{HUDL_URL}">Lindale High School on Hudl</a>.</li>
@@ -404,5 +411,19 @@ TEAMS=[
       intro=GOLF_INTRO,results=[],next=golf_next('Mon-Tue Apr 26-27'),no_results=GOLF_NO_RESULTS,
       schedule_url='https://www.lindaleathletics.org/sport/golf/girls',scores_url=None,record_note=GOLF_RECORD_NOTE,
       other=('Boys golf','boys-golf.html')),
+ dict(tab='Boys powerlifting',file='boys-powerlifting.html',title='Lindale boys powerlifting',team='Lindale Eagles boys powerlifting team',
+      district='the Texas High School Powerlifting Association (THSPA)',district_teams=None,meet=True,
+      district_note='High school powerlifting in Texas is run by THSPA for boys and THSWPA for girls, not UIL, so there is no UIL district.',
+      district_line='Lifters qualify for the state meet through a regional meet.',
+      intro='',results=[],next=[],no_next=PL_NO_NEXT,no_results=PL_NO_RESULTS,
+      schedule_url='https://www.lindaleathletics.org/sport/powerlifting/boys',scores_url=None,record_note='',
+      other=('Girls powerlifting','girls-powerlifting.html')),
+ dict(tab='Girls powerlifting',file='girls-powerlifting.html',title='Lindale girls powerlifting',team='Lindale Lady Eagles girls powerlifting team',
+      district="the Texas High School Women's Powerlifting Association (THSWPA)",district_teams=None,meet=True,
+      district_note='High school powerlifting in Texas is run by THSPA for boys and THSWPA for girls, not UIL, so there is no UIL district.',
+      district_line='Lifters qualify for the state meet through a regional meet.',
+      intro='',results=[],next=[],no_next=PL_NO_NEXT,no_results=PL_NO_RESULTS,
+      schedule_url='https://www.lindaleathletics.org/sport/powerlifting/girls',scores_url=None,record_note='',
+      other=('Boys powerlifting','boys-powerlifting.html')),
 ]
 print(*[page(t) for t in TEAMS])
