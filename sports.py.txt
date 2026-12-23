@@ -314,10 +314,12 @@ def record(rows,district=False):
     rs=[r[2] for r in rows if r[2] and (not district or r[1].endswith('(district)'))]
     return f"{sum(1 for x in rs if x.startswith('W'))}-{sum(1 for x in rs if x.startswith('L'))}"
 
-def table(head,rows,cls=None):
+def table(head,rows,cls=None,kind='stack'):
+    """kind sets the phone layout: 'stack sched' (Date, Opponent, Site, Time) and 'stack res' (Date, Opponent, Result,
+    Note) fold each row into a compact game card; '' (standings, rankings) and 'hist' (history) keep a short table as a table."""
     h=''.join(f'<th>{x}</th>' for x in head)
     b=''.join('<tr'+(f' class="{cls(r)}"' if cls and cls(r) else '')+'>'+''.join(f'<td data-label="{e(head[j])}">{e(x) if x is not None else "Not posted"}</td>' for j,x in enumerate(r))+'</tr>' for r in rows)
-    return f'<div class="wrap stack"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+    return f'<div class="{" ".join(("wrap "+kind).split())}"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 
 def page(t):
     """t: one team's page. Keys: tab, file, title, team, district, district_teams, district_note, intro, results,
@@ -332,7 +334,7 @@ def page(t):
     if results:
         if t.get('record_text'): rec=f'<p>{t["record_text"]}'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
         else: rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
-        res=table(['Date','Meet' if meet else 'Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))
+        res=table(['Date','Meet' if meet else 'Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''),kind='stack res')
     else:
         rec=((f'<p>{e(t["intro"])}</p>' if t['intro'] else '') if meet else f'<p>The season starts {e(t["next"][0][0])} ({e(t["next"][0][1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
         res=f'<p>{e(t["no_results"])}</p>'
@@ -345,21 +347,21 @@ def page(t):
     # content; the page-sections nav lists only the sections shown.
     players=t.get('players'); players=None if players in (None,NOSTATS,PLAYERS_NONE) else players
     secs=[
-     ('next','Coming up',bool(t['next']),lambda:f"""<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next'])}
+     ('next','Coming up',bool(t['next']),lambda:f"""<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next'],kind='stack sched')}
 {srcs(t.get('src_next') or [('Lindale ISD athletics',t['schedule_url'])],'Times are Central. Video and live streams: <a href="'+HUDL_URL+'">Lindale High School on Hudl</a>.')}</section>"""),
      ('results','Results',any(r[2] for r in results),lambda:f"""<section id="results"><h2>Results</h2>{res}
 <p class="lab">{t['record_note']}{re.sub('^<li>|</li>$','',scores)}</p></section>"""),
-     ('standings','District standings',bool(t.get('standings')),lambda:f"""<section id="standings"><h2>District standings</h2>{table(['Team','District','Overall'],t['standings'],cls=lambda r:'us' if r[0]=='Lindale' else '')}{f"<p>{t['standings_text']}</p>" if t.get('standings_text') else ''}
+     ('standings','District standings',bool(t.get('standings')),lambda:f"""<section id="standings"><h2>District standings</h2>{table(['Team','District','Overall'],t['standings'],cls=lambda r:'us' if r[0]=='Lindale' else '',kind='')}{f"<p>{t['standings_text']}</p>" if t.get('standings_text') else ''}
 {srcs(t.get('src_standings') or [('MaxPreps',t.get('scores_url') or t['schedule_url'])],checked=t.get('checked_standings'))}</section>"""),
-     ('bracket','Playoff bracket',bool(t.get('bracket')),lambda:f"""<section id="bracket"><h2>Playoff bracket</h2>{table(['Date','Opponent','Result','Round'],t['bracket'],cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''))}{f"<p>{t['bracket_text']}</p>" if t.get('bracket_text') else ''}
+     ('bracket','Playoff bracket',bool(t.get('bracket')),lambda:f"""<section id="bracket"><h2>Playoff bracket</h2>{table(['Date','Opponent','Result','Round'],t['bracket'],cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''),kind='stack res')}{f"<p>{t['bracket_text']}</p>" if t.get('bracket_text') else ''}
 {srcs(t.get('src_bracket') or [('UIL',t['schedule_url'])],checked=t.get('checked_bracket'))}</section>"""),
-     ('rankings','Rankings',bool(t.get('rankings')),lambda:f"""<section id="rankings"><h2>Rankings</h2>{table(['Ranking','Lindale','As of'],t['rankings'])}{f"<p>{t['rank_text']}</p>" if t.get('rank_text') else ''}
+     ('rankings','Rankings',bool(t.get('rankings')),lambda:f"""<section id="rankings"><h2>Rankings</h2>{table(['Ranking','Lindale','As of'],t['rankings'],kind='')}{f"<p>{t['rank_text']}</p>" if t.get('rank_text') else ''}
 {srcs(t.get('src_rank') or [('MaxPreps','https://www.maxpreps.com/tx/lindale/lindale-eagles/')])}</section>"""),
      ('players','Key players',bool(players),lambda:f"""<section id="players"><h2>Key players</h2><p>{players}</p>
 {srcs(t.get('src_players') or [('Lindale ISD athletics',t['schedule_url'])])}</section>"""),
      ('coach','Coach',bool(t.get('coach')),lambda:f"""<section id="coach"><h2>Coach</h2><p>{t.get('coach')}</p>
 {srcs(t.get('src_coach') or [('Lindale ISD athletics',t['schedule_url'])])}</section>"""),
-     ('history','History',bool(t.get('history') or t.get('history_text')),lambda:f"""<section id="history"><h2>History</h2>{table(['Season','Overall','District','Note'],t['history']) if t.get('history') else ''}{f"<p>{t['history_text']}</p>" if t.get('history_text') else ''}
+     ('history','History',bool(t.get('history') or t.get('history_text')),lambda:f"""<section id="history"><h2>History</h2>{table(['Season','Overall','District','Note'],t['history'],kind='hist') if t.get('history') else ''}{f"<p>{t['history_text']}</p>" if t.get('history_text') else ''}
 {srcs(t.get('src_history') or [('Lindale ISD athletics',t['schedule_url'])])}</section>"""),
     ]
     shown=[(i,n,f) for i,n,ok,f in secs if ok]
@@ -400,6 +402,12 @@ main{{padding:20px 14px 40px;gap:24px}} h1{{font-size:1.7rem}} .logo{{width:68px
 .stack tr{{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}} .stack tbody tr:last-child{{border-bottom:0}}
 .stack td{{display:block;border:0;padding:0;min-width:0}} .stack td:empty{{display:none}}
 .stack td::before{{content:attr(data-label);display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;font-weight:400}}
+.stack.sched tr,.stack.res tr{{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}} .stack.sched tr{{grid-template-columns:auto minmax(0,1fr)}} .stack.sched td::before,.stack.res td::before{{display:none}}
+.stack.sched td:nth-child(1),.stack.res td:nth-child(1){{grid-column:1;grid-row:1;color:var(--muted);font-size:.82rem}} .stack.sched td:nth-child(2),.stack.res td:nth-child(2){{grid-column:1/-1;grid-row:2;font-weight:600;font-size:.95rem}}
+.stack.sched td:nth-child(3){{grid-column:1/-1;grid-row:3;color:var(--muted)}} .stack.sched td:nth-child(4){{grid-column:2;grid-row:1;text-align:right;font-size:.82rem}}
+.stack.res td:nth-child(2){{grid-column:1}} .stack.res td:nth-child(3){{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:1rem;white-space:nowrap}} .stack.res td:nth-child(4){{grid-column:1/-1;grid-row:3;font-size:.82rem}}
+.wrap:not(.stack) th,.wrap:not(.stack) td{{padding:8px 9px}} .wrap:not(.stack) th{{font-size:.8rem;letter-spacing:.02em;overflow-wrap:normal}} .hist td:first-child{{white-space:nowrap}}
+nav:not(.sports){{gap:8px}} nav:not(.sports) a{{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}} nav:not(.sports) a:hover{{text-decoration:none}}
 }}
 @media print{{nav{{display:none}} body{{background:#fff;font-size:11px}} main{{padding:0;gap:16px;max-width:none}} tr{{break-inside:avoid}}}}
 </style></head><body><main>
