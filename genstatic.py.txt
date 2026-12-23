@@ -34,7 +34,7 @@ if len(_nxr)>1: nx=dict(nx,opponent=' or '.join(_nxs),win_prob=round(sum(r['opp_
 def chg(f):
     if len(ls)<2: return ''
     dd=ls[-1][f]-ls[-2][f]; return 'No change' if dd==0 else f"{'Up' if dd>0 else 'Down'} {abs(dd)} pts since {e(ls[-2]['label'])}"
-def table(head,rows,num=(),cls=None,raw=(),wrapc=(),stack=False,hm=()):
+def table(head,rows,num=(),cls=None,raw=(),wrapc=(),stack=False,hm=(),kind=''):
     lab=lambda x: html.escape(__import__('re').sub('<[^>]+>','',x),quote=True)
     h=''.join('<th'+(' class="'+' '.join(k for k,v in (('n',i in num),('hm',i in hm)) if v)+'"' if (i in num or i in hm) else '')+f'>{x}</th>' for i,x in enumerate(head))
     def td(j,x):
@@ -42,7 +42,7 @@ def table(head,rows,num=(),cls=None,raw=(),wrapc=(),stack=False,hm=()):
         t=x if (j in raw or str(x).startswith("&lt;")) else e(x)
         return f'<td{" class=\""+c+"\"" if c else ""} data-label="{lab(head[j])}">{t}</td>'
     b=''.join((f'<tr class="{cls(i)}">' if cls and cls(i) else '<tr>')+''.join(td(j,x) for j,x in enumerate(r))+'</tr>' for i,r in enumerate(rows))
-    return f'<div class="wrap{" stack" if stack else ""}"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
+    return f'<div class="wrap{" stack" if stack else ""}{" "+kind if kind else ""}"><table><thead><tr>{h}</tr></thead><tbody>{b}</tbody></table></div>'
 tix=('<span class="lab" style="display:block">Lindale is the home team. Tickets: buy ahead on <a href="https://seatgeek.com/uil-football-state-championships-tickets">SeatGeek</a>; Lindale ISD\'s code 4AD1H26 takes $5 off, making it $15 instead of $20 (before SeatGeek’s fees; the $20 ticket comes to $23 with them, Tyler Morning Telegraph, Dec 15). One ticket covers all three Saturday games, seating is general admission, everyone needs a ticket and no passes are accepted (Lindale ISD post). Tickets are digital only, none are sold at the stadium and there is no re-entry; THSCA, TSMCA and TGCA cards admit the cardholder only. Gates open at 10 a.m., an hour before the first game; parking is $25, card only (<a href="https://www.uiltexas.org/football/state/football-state-championships-spectator-information">UIL spectator info</a>). AT&amp;T Stadium has a <a href="https://attstadium.com/stadium-info/bags/">clear bag policy</a>.</span><span class="lab" style="display:block">Watch/listen: free on KTPN in Tyler/Longview or KDAF in Dallas, and free to stream anywhere on the KETK+ app (<a href="https://apps.apple.com/us/app/ketk-news/id979640282">iPhone</a>) or CW33+ (<a href="https://www.uiltexas.org/football/state/football-state-championships-broadcast-information">UIL where to watch</a>). Radio: Kenny Smith\'s play-by-play on <a href="https://onthecall.net/">OnTheCall.net</a> (Tyler Morning Telegraph, Dec 15), or KMOO 99.9 FM, <a href="https://www.kmoo.com">kmoo.com</a> and the KMOO app, with pregame at 2:30 p.m. (<a href="https://www.facebook.com/999kmoosports">KMOO Sports</a>, UIL-approved play-by-play).</span>' if nx and nx.get('round')=='State final' else '')
 # Game-day block (Ralph's ask, Dec 19): tickets, gates, bags, food and drink, travel weather, entry, parking,
 # crowd and other day-of info at the very top while the state final is next. Sources are named in each line.
@@ -670,12 +670,12 @@ elif _wrap:
     _glog=''.join(_wgame(g) for g in WRAPGAMES)+_wgame(WRAPFINALGAME,last=True)
     _wstats=f'''<section id="stats"><h2>Final season stats</h2>
 <p>Season totals for every Lindale player with published numbers: the Tyler Morning Telegraph's totals through 15 games plus the state final box score (Dave Campbell's Texas Football, Big Country Preps). The game log only has what each recap reported, so its lines don't add up to these totals. Rows built only from game recaps say so in the note column. Team totals: about 6,630 yds of offense, with 4,300 rushing and 2,329 passing (Tyler Morning Telegraph through 15 games, plus the final).</p>
-<h3>Passing</h3>{table(['Player','C-A','Yds','TD','INT','Note'],WRAPPASS,num=(2,3,4),stack=True,wrapc=(5,))}
-<h3>Rushing</h3>{table(['Player','Car','Yds','TD','Note'],WRAPRUSH,num=(1,2,3),stack=True,wrapc=(4,))}
-<h3>Receiving</h3>{table(['Player','Rec','Yds','TD','Note'],WRAPREC,num=(1,2,3),stack=True,wrapc=(4,))}
-<h3>Defense</h3>{table(['Player','Tackles','TFL','Sacks','INT','Other'],WRAPDEF,num=(1,2,3,4),stack=True,wrapc=(5,))}
+<h3>Passing</h3>{table(['Player','C-A','Yds','TD','INT','Note'],WRAPPASS,num=(2,3,4),stack=True,wrapc=(5,),kind='stats')}
+<h3>Rushing</h3>{table(['Player','Car','Yds','TD','Note'],WRAPRUSH,num=(1,2,3),stack=True,wrapc=(4,),kind='stats')}
+<h3>Receiving</h3>{table(['Player','Rec','Yds','TD','Note'],WRAPREC,num=(1,2,3),stack=True,wrapc=(4,),kind='stats')}
+<h3>Defense</h3>{table(['Player','Tackles','TFL','Sacks','INT','Other'],WRAPDEF,num=(1,2,3,4),stack=True,wrapc=(5,),kind='stats')}
 <p class="lab" style="margin-top:8px">A dash means no number has been published, not zero. FF is forced fumbles, FR fumble recoveries, TFL tackles for loss.</p>
-<h3>Kicking and returns</h3>{table(['Player','From the game recaps (season totals not published)'],WRAPKICK,stack=True,wrapc=(1,))}
+<h3>Kicking and returns</h3>{table(['Player','From the game recaps (season totals not published)'],WRAPKICK,stack=True,wrapc=(1,),kind='stats')}
 <p class="lab" style="margin-top:8px">Still pending: season kicking and punting, return yards, most players' pass breakups, season receiving for JB Ray and Bentley Johnson, and official 16-game totals. MaxPreps has player stats for the Springtown game only so far. These will be filled in when official season stats come out.</p></section>'''
     _endbody=f'''<header>
 <div class="banner" role="img" aria-label="Lindale Eagles 2026: {w}-{n-w}, Class 4A Division I state finalist"><span class="bn">{w}-{n-w}</span><span class="bt">State Finalist</span><span class="bs">2026 · Class 4A Division&nbsp;I</span></div>
@@ -812,7 +812,10 @@ main{{padding:20px 14px 40px;gap:24px}} .art{{padding:14px}} .rnd .th .rd{{flex:
 .stack td{{display:block;border:0;padding:0;white-space:normal;min-width:0;text-align:left}} .stack td.w{{grid-column:1/-1}}
 .stack td::before{{content:attr(data-label);display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em;font-weight:400}}
 .stack tr.g0 td{{border-top:0}} .stack tr.g0{{border-top:2px solid var(--muted)}}
-.hm{{display:none}} .wrap:not(.stack) th,.wrap:not(.stack) td{{padding:7px 8px}} .wrap:not(.stack) th{{white-space:normal;font-size:.7rem}} .scatter{{display:none}} .only-small{{display:block}} .bracket{{grid-template-columns:1fr}} .hb{{grid-template-columns:84px 1fr 40px}}
+.stack td:empty{{display:none}} .stack.stats tr{{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px}} .stack.stats td:first-child{{grid-column:1/-1;font-weight:600}} .stack.stats td:first-child::before{{display:none}}
+details.tb.gl>summary.th{{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px;align-items:baseline}} details.tb.gl>summary.th::before{{grid-column:1;grid-row:1}} details.tb.gl>summary.th>b:first-child{{grid-column:2;grid-row:1}} details.tb.gl>summary.th>.lab{{grid-column:2;grid-row:2}} details.tb.gl>summary.th>.wl,details.tb.gl>summary.th>.ll{{grid-column:3;grid-row:1;white-space:nowrap}}
+nav:not(.sports){{gap:8px}} nav:not(.sports) a{{display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}} nav:not(.sports) a:hover{{text-decoration:none}}
+.hm{{display:none}} .wrap:not(.stack) th,.wrap:not(.stack) td{{padding:7px 8px}} .wrap:not(.stack) th{{white-space:normal;font-size:.8rem;letter-spacing:.02em;overflow-wrap:normal}} .scatter{{display:none}} .only-small{{display:block}} .bracket{{grid-template-columns:1fr}} .hb{{grid-template-columns:84px 1fr 40px}}
 }}
 tr[hidden]{{display:none!important}} .tog td{{border-top:0;padding-top:2px}} .tog button{{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:6px 0;cursor:pointer}} .tog button:hover{{text-decoration:underline}} td.tc::before{{display:none!important}}
 @media print{{tr[hidden]{{display:table-row!important}} .tog{{display:none}} nav{{display:none}} body{{background:#fff;font-size:11px}} main{{padding:0;gap:16px;max-width:none}} .wrap{{overflow:visible}} th,td{{white-space:normal;padding:3px 6px}} tr,.card,.bbox,.next,svg{{break-inside:avoid}} h2,h3{{break-after:avoid}}}}
