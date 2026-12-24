@@ -40,6 +40,7 @@ BOYS_RESULTS=[
  ('Dec 12','Blue Ridge (Lone Oak tournament)','L 36-38',''),
  ('Dec 15','vs Hallsville','W 53-39',''),
  ('Dec 18','vs Chapel Hill','L 44-58',''),
+ ('Dec 22','vs Kemp (district)','W 66-43',''),
 ]
 GIRLS_RESULTS=[
  ('Nov 7','at Tyler','W 52-24',''),
@@ -60,10 +61,10 @@ GIRLS_RESULTS=[
  ('Dec 8','vs Longview','L 36-43',''),
  ('Dec 10','Mineola','W 47-44','Date from MaxPreps and Hudl; Lindale ISD\'s schedule lists Dec 11 at Mineola.'),
  ('Dec 15','at Athens (district)','W 61-28',''),
+ ('Dec 22','vs Kemp (district)','W 86-15',''),
 ]
 # Upcoming varsity games: (date, opponent, site, time), from Lindale ISD's athletics site.
 BOYS_NEXT=[
- ('Tue Dec 22','vs Kemp (district)',GYM,'12:30 p.m.'),
  ('Dec 29-30','Holiday tournament','To be announced','To be announced'),
  ('Sat Jan 2','at Van (district)','Van High School','12:30 p.m.'),
  ('Tue Jan 5','vs Canton (district)',GYM,'7:30 p.m.'),
@@ -78,7 +79,6 @@ BOYS_NEXT=[
  ('Tue Feb 9','at Athens (district)','Athens High School','7:30 p.m.'),
 ]
 GIRLS_NEXT=[
- ('Tue Dec 22','vs Kemp (district)',GYM,'11:15 a.m.'),
  ('Dec 28-29','Kaufman holiday tournament','Kaufman','To be announced'),
  ('Sat Jan 2','at Van (district)','Van High School','11:15 a.m.'),
  ('Tue Jan 5','vs Canton (district)',GYM,'6:15 p.m.'),
@@ -327,13 +327,16 @@ def page(t):
     instead of games (track and field): the tables say Meet, and the season line comes from intro alone. Optional
     district_line replaces the default sentence after the district's schools. district_teams=None for a sport
     run outside UIL districts (powerlifting), and next=[] with no_next when nothing is scheduled yet. Optional
-    record_text replaces the record line when the results table lists only some of the season (volleyball)."""
-    meet=t.get('meet',False)
+    record_text replaces the record line when the results table lists only some of the season (volleyball).
+    Optional updated is the date this page's schedule and results were last checked, when that's later than
+    UPDATED; it sets the page's Updated stamp, the record line and the Coming up sources. Other sections keep
+    the date they were checked."""
+    meet=t.get('meet',False); U=t.get('updated') or UPDATED
     tabs='<nav class="sports" aria-label="Sports">'+f'<button type="button" class="more" aria-expanded="false">Sports: {t["tab"]}</button>'+''.join(f'<a href="{h}"'+(' aria-current="page"' if n==t['tab'] else '')+f'>{n}</a>' for n,h in SPORTS)+'</nav>'+NAV_JS
     results=t['results']; played=[r for r in results if r[2]]; unposted=len(results)-len(played)
     if results:
         if t.get('record_text'): rec=f'<p>{t["record_text"]}'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
-        else: rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {UPDATED}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
+        else: rec=f'<p><b>{record(results)}</b> overall and <b>{record(results,True)}</b> in {t["district"]}'+(f' in the {len(played)} games with a posted score; {unposted} more {"game has" if unposted==1 else "games have"} no score posted yet' if unposted else '')+f' (as of {U}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>'
         res=table(['Date','Meet' if meet else 'Opponent','Result','Note'],results,cls=lambda r:'win' if r[2] and r[2].startswith('W') else ('loss' if r[2] else ''),kind='stack res')
     else:
         rec=((f'<p>{e(t["intro"])}</p>' if t['intro'] else '') if meet else f'<p>The season starts {e(t["next"][0][0])} ({e(t["next"][0][1])}).'+(f' {e(t["intro"])}' if t['intro'] else '')+'</p>')
@@ -348,7 +351,7 @@ def page(t):
     players=t.get('players'); players=None if players in (None,NOSTATS,PLAYERS_NONE) else players
     secs=[
      ('next','Coming up',bool(t['next']),lambda:f"""<section id="next"><h2>Coming up</h2>{table(['Date','Meet' if meet else 'Opponent','Site','Time'],t['next'],kind='stack sched')}
-{srcs(t.get('src_next') or [('Lindale ISD athletics',t['schedule_url'])],'Times are Central. Video and live streams: <a href="'+HUDL_URL+'">Lindale High School on Hudl</a>.')}</section>"""),
+{srcs(t.get('src_next') or [('Lindale ISD athletics',t['schedule_url'])],'Times are Central. Video and live streams: <a href="'+HUDL_URL+'">Lindale High School on Hudl</a>.',checked=U)}</section>"""),
      ('results','Results',any(r[2] for r in results),lambda:f"""<section id="results"><h2>Results</h2>{res}
 <p class="lab">{t['record_note']}{re.sub('^<li>|</li>$','',scores)}</p></section>"""),
      ('standings','District standings',bool(t.get('standings')),lambda:f"""<section id="standings"><h2>District standings</h2>{table(['Team','District','Overall'],t['standings'],cls=lambda r:'us' if r[0]=='Lindale' else '',kind='')}{f"<p>{t['standings_text']}</p>" if t.get('standings_text') else ''}
@@ -414,7 +417,7 @@ nav:not(.sports){{gap:8px}} nav:not(.sports) a{{display:inline-block;padding:6px
 {tabs}
 <header>
 <div class="brand"><img class="logo" src="logo.png" alt="Lindale Eagles logo: an eagle inside an outline of Texas" width="104" height="104"><div><h1>{t['title']} 2026-27</h1>
-<div class="stamp">Updated {UPDATED}</div></div></div>
+<div class="stamp">Updated {U}</div></div></div>
 {navl}
 <p>Varsity schedule and results for the {t['team']}, who {'compete' if meet else 'play'} in {t['district']}{f" ({t['district_teams']})" if t['district_teams'] else ''}. {t['district_note']} {dline}{other}</p>
 {rec}
@@ -429,12 +432,12 @@ TEAMS=[
  dict(tab='Boys basketball',file='boys-basketball.html',title='Lindale boys basketball',team='Lindale Eagles boys basketball team',
       district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=BB_NOTE,intro=BOYS_INTRO,results=BOYS_RESULTS,next=BOYS_NEXT,no_results='',
       schedule_url='https://www.lindaleathletics.org/sport/basketball/boys',scores_url='https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/schedule/',
-      record_note="The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page shows 5-9-1). ",
+      record_note="The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page showed 5-9-1 on Dec 21). ",updated='Dec 23, 2026',
       other=('Girls basketball','girls-basketball.html')),
  dict(tab='Girls basketball',file='girls-basketball.html',title='Lindale girls basketball',team='Lindale Lady Eagles girls basketball team',
       district=BB_DISTRICT,district_teams=BB_DISTRICT_TEAMS,district_note=BB_NOTE,intro=GIRLS_INTRO,results=GIRLS_RESULTS,next=GIRLS_NEXT,no_results='',
       schedule_url='https://www.lindaleathletics.org/sport/basketball/girls',scores_url='https://www.maxpreps.com/tx/lindale/lindale-eagles/basketball/girls/schedule/',
-      record_note="The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page shows 13-6). ",
+      record_note="The record counts only games with a posted score, so it can differ from other sites' totals (Lindale's Hudl page showed 13-6 on Dec 21). ",updated='Dec 23, 2026',
       other=('Boys basketball','boys-basketball.html')),
  dict(tab='Boys soccer',file='boys-soccer.html',title='Lindale boys soccer',team='Lindale Eagles boys soccer team',
       district='District 12-4A',district_teams=SOC_BOYS_TEAMS,district_note=SOC_NOTE,intro='',results=[],next=SOC_BOYS_NEXT,
@@ -543,7 +546,7 @@ EXTRA={
    history_text='The last five seasons. MaxPreps lists Lindale\'s season records back to 2005-06.',src_history=[('MaxPreps',MP+'basketball/history')]),
  'Girls basketball':dict(
    standings=[('Brownsboro','2-0','16-5'),('Mabank','2-0','18-2'),('Lindale','1-0','13-5'),('Athens','0-1','6-12'),('Canton','0-1','11-7'),('Kemp','0-1','2-17'),('Van','0-2','5-9')],
-   standings_text='District play started Dec 15. These are the records MaxPreps listed on Dec 22, 2026.',
+   standings_text='District play started Dec 15. These are the records MaxPreps listed on Dec 22, 2026, before that day\'s district games.',
    src_standings=[('MaxPreps',MP+'basketball/girls/standings/')],checked_standings='Dec 22, 2026',
    rankings=[('MaxPreps Texas','No. 108','Dec 21, 2026 (checked)')],
    rank_text='This is a MaxPreps computer ranking.',
