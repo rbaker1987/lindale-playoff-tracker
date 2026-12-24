@@ -119,3 +119,19 @@ def test_standings_and_bracket_show_only_where_data_exists():
         p = read(page)
         assert '<section id="standings">' not in p and '<section id="bracket">' not in p
     assert '<section id="standings">' not in read("index.html")
+
+
+def test_a_page_checked_later_shows_its_own_date_only_where_it_was_checked():
+    """A page's optional updated date sets its stamp, record line and Coming up sources; other sections keep
+    the date they were last checked, and pages without one keep the shared date."""
+    updated = re.search(r"^UPDATED='([^']+)'$", read("sports.py.txt"), re.M).group(1)
+    for page in ("boys-basketball.html", "girls-basketball.html"):
+        p = read(page)
+        stamp = re.search(r'<div class="stamp">Updated ([^<]+)</div>', p).group(1)
+        assert stamp != updated
+        assert f"(as of {stamp})." in p
+        nxt = re.search(r'<section id="next">.*?</section>', p, re.S).group(0)
+        assert f"(checked {stamp})." in nxt
+        coach = re.search(r'<section id="coach">.*?</section>', p, re.S).group(0)
+        assert f"(checked {updated})." in coach
+    assert f'<div class="stamp">Updated {updated}</div>' in read("tennis.html")
